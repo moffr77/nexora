@@ -140,7 +140,9 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then TAG="${GITHUB_REF_NAME}"; else TAG="v$(tr -d '[:space:]' < VERSION)"; fi
           APK=$(ls dist/*.apk)
           sha256sum "$APK"
-          if ! unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)'; then
+          # A v2/v3 signature leaves no META-INF entry, so look for the signing
+          # block as well: the first check alone calls a signed APK unsigned.
+          if ! unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)' && ! grep -qa "APK Sig Block 42" "$APK"; then
             echo "::error::the built APK is unsigned (no signing key in CI) — refusing to publish it over the signed release APK"
             exit 1
           fi
