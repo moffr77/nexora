@@ -79,8 +79,10 @@ java -jar "$ECJ" -source 8 -target 8 -encoding UTF-8 -nowarn -proceedOnError \
 # The keystore can arrive as a path (NEXORA_KEYSTORE) or as the base64 blob in
 # NEXORA_KEYSTORE_B64 — the second is what CI holds, and decoding it here keeps
 # the key inside this build instead of depending on another step's environment.
+echo "signing inputs: b64=${#NEXORA_KEYSTORE_B64} chars, path=${NEXORA_KEYSTORE:-none}, alias=${NEXORA_KEY_ALIAS:-none}"
 if [ -z "${NEXORA_KEYSTORE:-}" ] && [ -n "${NEXORA_KEYSTORE_B64:-}" ]; then
-  printf '%s' "$NEXORA_KEYSTORE_B64" | base64 -d > build/ks.keystore
+  printf '%s' "$NEXORA_KEYSTORE_B64" | base64 -d > build/ks.keystore || { echo "the keystore blob is not base64"; exit 1; }
+  echo "keystore decoded: $(wc -c < build/ks.keystore) bytes"
   export NEXORA_KEYSTORE=build/ks.keystore
 fi
 KS="${NEXORA_KEYSTORE:-}"
