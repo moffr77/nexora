@@ -86,7 +86,11 @@ jobs:
           EXPECTED_CERT: 12debd5463fdcdc3a51f8317b54b6464fec28bf8521bf70724e46af99fcadc17
         run: |
           set -euo pipefail
-          APK=$(find . -name '*.apk' -not -path './.git/*' -not -path './dist/*' | head -1)
+          # the finished APK sits at the repo root; build/ holds the unsigned
+          # intermediate, and picking by find order published that one instead
+          APK=$(ls ./*.apk 2>/dev/null | grep -v -- '-unsigned' | head -1)
+          echo "artifact: $APK"
+          ls -l "$APK"
           if unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)'; then
             CERT=$(apksigner verify --print-certs "$APK" | grep -oP 'SHA-256 digest: \K\S+')
             echo "cert $CERT / expected $EXPECTED_CERT"
@@ -99,7 +103,11 @@ jobs:
         run: |
           set -euo pipefail
           VN=$(tr -d '[:space:]' < VERSION)
-          APK=$(find . -name '*.apk' -not -path './.git/*' -not -path './dist/*' | head -1)
+          # the finished APK sits at the repo root; build/ holds the unsigned
+          # intermediate, and picking by find order published that one instead
+          APK=$(ls ./*.apk 2>/dev/null | grep -v -- '-unsigned' | head -1)
+          echo "artifact: $APK"
+          ls -l "$APK"
           [ -n "$APK" ] || { echo "no APK was produced"; exit 1; }
           N=$(unzip -l "$APK" | grep -c "assets/www/")
           echo "$APK carries $N files under assets/www"
