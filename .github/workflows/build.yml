@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           VN=$(tr -d '[:space:]' < VERSION)
-          APK=$(ls build/*.apk dist/*.apk ./*.apk 2>/dev/null | head -1)
+          APK=$(find . -name '*.apk' -not -path './.git/*' -not -path './dist/*' | head -1)
           [ -n "$APK" ] || { echo "no APK was produced"; exit 1; }
           N=$(unzip -l "$APK" | grep -c "assets/www/")
           echo "$APK carries $N files under assets/www"
