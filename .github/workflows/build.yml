@@ -1,0 +1,121 @@
+name: build
+
+# One build path, one version: a clean clone runs ./build.sh and gets the APK
+# this workflow publishes. Signing comes from the CI secrets; with none the build
+# still succeeds and produces the same APK unsigned. The publish job can only use
+# the artifact built in its own run.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the built APK on the release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android toolchain
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if ! ls "$SDK"/build-tools/*/aapt2 >/dev/null 2>&1; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-35" >/dev/null
+          fi
+          curl -sSLo "$RUNNER_TEMP/ecj.jar" https://repo1.maven.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar
+          test -s "$RUNNER_TEMP/ecj.jar"
+          echo "ECJ=$RUNNER_TEMP/ecj.jar" >> "$GITHUB_ENV"
+          ls -d "$SDK"/build-tools/*/ | tail -1
+          ls "$SDK"/platforms/
+
+      - name: tests
+        run: |
+          npm install --no-save jsdom
+          node tests/test.js
+
+      - name: Build (no arguments)
+        env:
+          NEXORA_KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
+          NEXORA_KEYSTORE_PASS: ${{ secrets.NEXORA_KEYSTORE_PASS }}
+        run: ./build.sh
+
+      - name: The artifact must be the app, not an empty shell
+        run: |
+          set -euo pipefail
+          VN=$(tr -d '[:space:]' < VERSION)
+          APK=$(ls build/*.apk dist/*.apk ./*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "no APK was produced"; exit 1; }
+          N=$(unzip -l "$APK" | grep -c "assets/www/")
+          echo "$APK carries $N files under assets/www"
+          [ "$N" -ge 11 ] || { echo "the APK does not carry the app (only $N web files)"; exit 1; }
+          unzip -l "$APK" | grep -q "assets/www/data/gen.js" || { echo "the lesson bank is missing from the APK"; exit 1; }
+          mkdir -p dist && cp "$APK" "dist/nexora-$VN.apk"
+          sha256sum "dist/nexora-$VN.apk" | tee dist/SHA256SUMS
+
+      - name: Guard — VERSION, APK and tag must agree
+        run: |
+          set -euo pipefail
+          VN=$(tr -d '[:space:]' < VERSION)
+          ls dist/*.apk >/dev/null
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then [ "${GITHUB_REF_NAME}" = "v$VN" ] || { echo "tag != VERSION"; exit 1; }; fi
+          echo "VERSION OK ($VN)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifact
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: artifact
+          path: dist
+
+      - name: Publish the APK on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then TAG="${GITHUB_REF_NAME}"; else TAG="v$(tr -d '[:space:]' < VERSION)"; fi
+          APK=$(ls dist/*.apk)
+          sha256sum "$APK"
+          if ! unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)'; then
+            echo "::error::the built APK is unsigned (no signing key in CI) — refusing to publish it over the signed release APK"
+            exit 1
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" \
+              --title "NEXORA $TAG" --notes "بناء آلي من ${{ github.sha }}"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size) \(.digest)"'
