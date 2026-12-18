@@ -1,6 +1,7 @@
 const fs=require('fs'),path=require('path');
 const {JSDOM}=require('jsdom');
-const dir=process.env.APP_DIR || '/tmp/nexora/app';
+// the app directory is wherever this checkout is, not one machine's path
+const dir=process.env.APP_DIR || path.join(__dirname, '..', 'app');
 let html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
 const catPath=path.join(dir,'data/catalog.json');
 const catalog = fs.existsSync(catPath)
