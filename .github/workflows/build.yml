@@ -55,11 +55,43 @@ jobs:
           npm install --no-save jsdom
           node tests/test.js
 
-      - name: Build (no arguments)
+      - name: Restore the signing key (optional)
         env:
           NEXORA_KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
-          NEXORA_KEYSTORE_PASS: ${{ secrets.NEXORA_KEYSTORE_PASS }}
+          NEXORA_KS_PASS: ${{ secrets.NEXORA_KS_PASS }}
+          NEXORA_KEY_PASS: ${{ secrets.NEXORA_KEY_PASS }}
+          NEXORA_KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
+        run: |
+          # The key lives in the secret and is unpacked only inside the runner.
+          # With no secret the build still succeeds and ships the same APK
+          # unsigned: a build that dies on a missing secret is fatal for the clone.
+          set -euo pipefail
+          if [ -z "${NEXORA_KEYSTORE_B64:-}" ]; then echo "no keystore secret: building unsigned"; exit 0; fi
+          printf '%s' "$NEXORA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/nexora.keystore"
+          chmod 600 "$RUNNER_TEMP/nexora.keystore"
+          echo "NEXORA_KEYSTORE=$RUNNER_TEMP/nexora.keystore" >> "$GITHUB_ENV"
+          echo "NEXORA_KEY_ALIAS=${NEXORA_KEY_ALIAS:-nexora}" >> "$GITHUB_ENV"
+          keytool -list -keystore "$RUNNER_TEMP/nexora.keystore" -storepass "$NEXORA_KS_PASS" | tail -3
+
+      - name: Build (no arguments)
+        env:
+          NEXORA_KS_PASS: ${{ secrets.NEXORA_KS_PASS }}
+          NEXORA_KEY_PASS: ${{ secrets.NEXORA_KEY_PASS }}
         run: ./build.sh
+
+      - name: The certificate must be the one on his phone
+        env:
+          EXPECTED_CERT: 12debd5463fdcdc3a51f8317b54b6464fec28bf8521bf70724e46af99fcadc17
+        run: |
+          set -euo pipefail
+          APK=$(find . -name '*.apk' -not -path './.git/*' -not -path './dist/*' | head -1)
+          if unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)'; then
+            CERT=$(apksigner verify --print-certs "$APK" | grep -oP 'SHA-256 digest: \K\S+')
+            echo "cert $CERT / expected $EXPECTED_CERT"
+            [ "$CERT" = "$EXPECTED_CERT" ] || { echo "wrong signing key — this would not install over 2.3.8"; exit 1; }
+          else
+            echo "unsigned build: no certificate to check"
+          fi
 
       - name: The artifact must be the app, not an empty shell
         run: |
