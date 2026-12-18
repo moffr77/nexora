@@ -75,7 +75,14 @@ java -jar "$ECJ" -source 8 -target 8 -encoding UTF-8 -nowarn -proceedOnError \
 (cd build/dex && zip -q ../base.apk classes.dex)
 "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
 
-# signing material comes from the environment and is never committed
+# signing material comes from the environment and is never committed.
+# The keystore can arrive as a path (NEXORA_KEYSTORE) or as the base64 blob in
+# NEXORA_KEYSTORE_B64 — the second is what CI holds, and decoding it here keeps
+# the key inside this build instead of depending on another step's environment.
+if [ -z "${NEXORA_KEYSTORE:-}" ] && [ -n "${NEXORA_KEYSTORE_B64:-}" ]; then
+  printf '%s' "$NEXORA_KEYSTORE_B64" | base64 -d > build/ks.keystore
+  export NEXORA_KEYSTORE=build/ks.keystore
+fi
 KS="${NEXORA_KEYSTORE:-}"
 if [ -n "$KS" ] && [ -f "$KS" ]; then
   "$BT/apksigner" sign --ks "$KS" \

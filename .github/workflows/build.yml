@@ -75,6 +75,8 @@ jobs:
 
       - name: Build (no arguments)
         env:
+          NEXORA_KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
+          NEXORA_KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
           NEXORA_KS_PASS: ${{ secrets.NEXORA_KS_PASS }}
           NEXORA_KEY_PASS: ${{ secrets.NEXORA_KEY_PASS }}
         run: ./build.sh
