@@ -91,8 +91,9 @@ jobs:
           APK=$(ls ./*.apk 2>/dev/null | grep -v -- '-unsigned' | head -1)
           echo "artifact: $APK"
           ls -l "$APK"
-          if unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)'; then
-            CERT=$(apksigner verify --print-certs "$APK" | grep -oP 'SHA-256 digest: \K\S+')
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/ | sort -V | tail -1)
+          if unzip -l "$APK" | grep -qE 'META-INF/.*\.(RSA|EC|DSA)' || grep -qa "APK Sig Block 42" "$APK"; then
+            CERT=$("${BT}apksigner" verify --print-certs "$APK" | grep -oP 'SHA-256 digest: \K\S+')
             echo "cert $CERT / expected $EXPECTED_CERT"
             [ "$CERT" = "$EXPECTED_CERT" ] || { echo "wrong signing key — this would not install over 2.3.8"; exit 1; }
           else
