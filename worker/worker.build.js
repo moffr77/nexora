@@ -15,6 +15,7 @@ function norm(s) {
   return String(s || "").normalize("NFKC")
     .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
     .replace(/[\u0640]/g, "")
+
     .replace(/[إأآا]/g, "ا").replace(/[ىي]/g, "ي").replace(/ة/g, "ه").replace(/[ؤئ]/g, "و")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .toLowerCase().trim();
@@ -35,6 +36,7 @@ var GLOSS = {
   "السرعه": ["المسافه", "الزمن"],
   "المتجهات": ["المتجه", "المحصله"],
 };
+var AR_SIB_STRICT = {"Math_EN_Prp1_T1":"Math_Prep1_T1","Science_EN_Prp1_TR1.":"Science_Prep1_T1","Science_FR_Prp1_TR1":"Science_Prep1_T1","Math_EN_Prp2_T1":"Math_Ar_prep2_t1","Math_FR_Prp2_T1":"Math_Ar_prep2_t1","Science_EN_Pep2_T1":"Science_Ar_prep2_t1","Science_FR_Pep2_T1":"Science_Ar_prep2_t1","ICT_EN_Prp2_Tr1":"ICT_ARABIC_Prp2_TR1","Math_EN_prep3_t1":"Math_Ar_prep3_t1","Math_fr_prep3_t1":"Math_Ar_prep3_t1","Science_EN_Prp3_TR1":"Science_AR_Prp3_Tr1","Science_FR_Prp3_TR1":"Science_AR_Prp3_Tr1","ICT_EN_Prp3_TR1":"ICT_ARABIC_Prp3_TR1","Math_EN_P1_T1":"Math_Ar_prim1_t1","Math_FR_P1_T1":"Math_Ar_prim1_t1","Math_EN_P2_T1":"Math_Ar_prim2_t1","Math_EN_P3_T1":"Math_Ar_prim3_t1","Math_FR_P3_T1":"Math_Ar_prim3_t1","Math_EN_P4_T1":"Math_Ar_prim4_t1","Math_FR_P4_T1":"Math_Ar_prim4_t1","Science_EN_PRIM4_Tr1":"Science_Ar_prim4_t1","Science_FR_prim4_TR1":"Science_Ar_prim4_t1","Math_EN_prim5_t1":"Math_Ar_prim5_t1","Math_FR_prim5_TR1":"Math_Ar_prim5_t1","Science_EN_Prim5_TR1":"Science_Ar_prim5_t1","Science_FR_prim5_TR1":"Science_Ar_prim5_t1","Math_EN_P6_T1":"Math_Primary6_T1","Math_FR_P6_T1":"Math_Primary6_T1","Science_EN_prim6_TR1":"Science_Primary6_T1","Science_FR_prim6_TR1":"Science_Primary6_T1","ICT_EN__Sec1_Tr1":"ICT_AR__Sec1_Tr1","Mathematics_EN_Tr1_Secondary":"Mathematics_AR_Tr1_Secondary","Mathematics_FR_Tr1_Secondary":"Mathematics_AR_Tr1_Secondary","integratedscience_EN_1_Secondary_TR1":"integratedscience_ARABIC_1_Secondary_TR1","integratedscience_FR_1_Secondary_TR1":"integratedscience_ARABIC_1_Secondary_TR1","pure_Mathematics_ENGLISH_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","General_Mathematics_ENGLISH_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","Application_Mathematics_EN_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","pure_Mathematics_FR_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","Application_des_Mathematiques_FR_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","Physics_EN_Secondary2_TR1":"Physics_Arabic_2_Secondary_TR1","chemistry_English_Sec2_TR1":"Chemistry_Arabic_2_Secondary_TR1","chemistry_FR_Sec2_TR1":"Chemistry_Arabic_2_Secondary_TR1","ICT_En_SEC2_Tr1":"ICT_AR_SEC2_Tr1","Programming-ArtificialIntelligence-En-EB-Assessments-1":"Programming-ArtificialIntelligence-Ar-EB-Assessments-1","Programming-ArtificialIntelligence-En-EB-part1":"Programming-ArtificialIntelligence-Ar-EB-Assessments-1","Programming-ArtificialIntelligence-En-EB-part2":"Programming-ArtificialIntelligence-Ar-EB-Assessments-1","Mathematics-En-EB-Assessments-1":"Mathematics-Ar-EB-Assessments-1","Mathematics-En-EB-Part1":"Mathematics-Ar-EB-Assessments-1","Mathematics-En-EB-Part2":"Mathematics-Ar-EB-Assessments-1","Mathematics-Fr-EB-Part2":"Mathematics-Ar-EB-Assessments-1","Physics-En-EB-Assessments-1":"Physics-Ar-EB-Assessments-1","Physics-En-EB-Part1":"Physics-Ar-EB-Assessments-1","Physics-En-EB-Part2":"Physics-Ar-EB-Assessments-1","Physics-Fr-EB-Part1":"Physics-Ar-EB-Assessments-1","Chemistry-En-EB-Assessments-1":"Chemistry-Ar-EB-Assessments-1","Chemistry-Fr-EB-Assessments-1":"Chemistry-Ar-EB-Assessments-1","Chemistry-En-EB-part1":"Chemistry-Ar-EB-Assessments-1","Chemistry-En-EB-part2":"Chemistry-Ar-EB-Assessments-1","Chemistry-Fr-EB-part1":"Chemistry-Ar-EB-Assessments-1","Biology_English_Sec3":"Biology_ARABIC_Sec3","Biology_FR_Sec3":"Biology_ARABIC_Sec3","Statistics_English_Sec3":"Statistics_Arabic_Sec3","Statistics_Fr_Sec3":"Statistics_Arabic_Sec3","pure_Mathematics_ENGLISH_Sec3":"pure_Mathematics_ARABIC_Sec3","applied_Mathematics_ENGLISH_Sec3":"pure_Mathematics_ARABIC_Sec3","pure_Mathematics_FRENCH_Sec3":"pure_Mathematics_ARABIC_Sec3","applied_Mathematics_FRENCH_Sec3":"pure_Mathematics_ARABIC_Sec3","Physics_English_Sec3":"Physics_Arabic_Sec3","Physics_French_Sec3":"Physics_Arabic_Sec3","Chemistry_English_Sec3":"Chemistry_Arabic_Sec3","Chemistry_FR_Sec3":"Chemistry_Arabic_Sec3","ICT_EN_Sec3":"ICT_AR_Sec3"};
 var AR_SIB = {"Math_EN_Prp1_T1":"Math_Prep1_T1","Science_EN_Prp1_TR1.":"Science_Prep1_T1","Science_FR_Prp1_TR1":"Science_Prep1_T1","Math_EN_Prp2_T1":"Math_Ar_prep2_t1","Math_FR_Prp2_T1":"Math_Ar_prep2_t1","Science_EN_Pep2_T1":"Science_Ar_prep2_t1","Science_FR_Pep2_T1":"Science_Ar_prep2_t1","ICT_EN_Prp2_Tr1":"ICT_ARABIC_Prp2_TR1","Math_EN_prep3_t1":"Math_Ar_prep3_t1","Math_fr_prep3_t1":"Math_Ar_prep3_t1","Science_EN_Prp3_TR1":"Science_AR_Prp3_Tr1","Science_FR_Prp3_TR1":"Science_AR_Prp3_Tr1","ICT_EN_Prp3_TR1":"ICT_ARABIC_Prp3_TR1","Math_EN_P1_T1":"Math_Ar_prim1_t1","Math_FR_P1_T1":"Math_Ar_prim1_t1","Math_EN_P2_T1":"Math_Ar_prim2_t1","Math_EN_P3_T1":"Math_Ar_prim3_t1","Math_FR_P3_T1":"Math_Ar_prim3_t1","Math_EN_P4_T1":"Math_Ar_prim4_t1","Math_FR_P4_T1":"Math_Ar_prim4_t1","Science_EN_PRIM4_Tr1":"Science_Ar_prim4_t1","Science_FR_prim4_TR1":"Science_Ar_prim4_t1","Math_EN_prim5_t1":"Math_Ar_prim5_t1","Math_FR_prim5_TR1":"Math_Ar_prim5_t1","Science_EN_Prim5_TR1":"Science_Ar_prim5_t1","Science_FR_prim5_TR1":"Science_Ar_prim5_t1","Math_EN_P6_T1":"Math_Primary6_T1","Math_FR_P6_T1":"Math_Primary6_T1","Science_EN_prim6_TR1":"Science_Primary6_T1","Science_FR_prim6_TR1":"Science_Primary6_T1","Premiere_langue_francaise_Sec1_Tr1":"deen_islamy_1sec_t1_t2","Premiere_langue_francaise_STORY_Sec1_Tr1":"deen_islamy_1sec_t1_t2","Premiere_langue_francaise_WB_Sec1_Tr1":"deen_islamy_1sec_t1_t2","Une_deuxieme_langue_francaise_Sec1_Tr1":"deen_islamy_1sec_t1_t2","ICT_EN__Sec1_Tr1":"ICT_AR__Sec1_Tr1","Mathematics_EN_Tr1_Secondary":"Mathematics_AR_Tr1_Secondary","Mathematics_FR_Tr1_Secondary":"Mathematics_AR_Tr1_Secondary","integratedscience_EN_1_Secondary_TR1":"integratedscience_ARABIC_1_Secondary_TR1","integratedscience_FR_1_Secondary_TR1":"integratedscience_ARABIC_1_Secondary_TR1","Premiere_langue_francaise_SB_Sec2_Tr1-125":"Citizenship_and_Human_Rights_Sec2_Tr1","Premiere_langue_francaise_STORY_Sec2_Tr1":"Citizenship_and_Human_Rights_Sec2_Tr1","Premiere_langue_francaise_WB_Sec2_Tr1":"Citizenship_and_Human_Rights_Sec2_Tr1","Une_deuxieme_langue_francaise_Sec2_Tr1":"Citizenship_and_Human_Rights_Sec2_Tr1","pure_Mathematics_ENGLISH_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","General_Mathematics_ENGLISH_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","Application_Mathematics_EN_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","pure_Mathematics_FR_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","Application_des_Mathematiques_FR_Sec2_Tr1":"pure_Mathematics_ARABIC_Sec2_Tr1","Physics_EN_Secondary2_TR1":"Physics_Arabic_2_Secondary_TR1","chemistry_English_Sec2_TR1":"Chemistry_Arabic_2_Secondary_TR1","chemistry_FR_Sec2_TR1":"Chemistry_Arabic_2_Secondary_TR1","ICT_En_SEC2_Tr1":"ICT_AR_SEC2_Tr1","FinancialLiteracy-En-EB-part1":"FinancialLiteracy-Ar-EB-part1","german-L2-EB-Assessments-1":"FinancialLiteracy-Ar-EB-part1","Spanish-L2-EB-Assessments-1":"FinancialLiteracy-Ar-EB-part1","Italy-L2-EB-Assessments-1":"FinancialLiteracy-Ar-EB-part1","Chinese-L2-EB-Assessments-1":"FinancialLiteracy-Ar-EB-part1","Story-En-EB-L1":"FinancialLiteracy-Ar-EB-part1","Story-Fr-EB-L1":"FinancialLiteracy-Ar-EB-part1","german-L2-EB-Part2":"FinancialLiteracy-Ar-EB-part1","german-L2-EB-Part1":"FinancialLiteracy-Ar-EB-part1","Spanish-L2-EB-part1":"FinancialLiteracy-Ar-EB-part1","Italy-L2-EB-part1":"FinancialLiteracy-Ar-EB-part1","Chinese-L2-EB-part1":"FinancialLiteracy-Ar-EB-part1","Chinese-L2-EB-part2":"FinancialLiteracy-Ar-EB-part1","Business-En-EB-Assessments-1":"Business-AR-EB-Assessments-1","Business-En-EB-Part1":"Business-AR-EB-Assessments-1","Business-En-EB-part2":"Business-AR-EB-Assessments-1","Business-Fr-EB-Part1":"Business-AR-EB-Assessments-1","Programming-ArtificialIntelligence-En-EB-Assessments-1":"Programming-ArtificialIntelligence-Ar-EB-Assessments-1","Programming-ArtificialIntelligence-En-EB-part1":"Programming-ArtificialIntelligence-Ar-EB-Assessments-1","Programming-ArtificialIntelligence-En-EB-part2":"Programming-ArtificialIntelligence-Ar-EB-Assessments-1","Mathematics-En-EB-Assessments-1":"Mathematics-Ar-EB-Assessments-1","Mathematics-En-EB-Part1":"Mathematics-Ar-EB-Assessments-1","Mathematics-En-EB-Part2":"Mathematics-Ar-EB-Assessments-1","Mathematics-Fr-EB-Part2":"Mathematics-Ar-EB-Assessments-1","Physics-En-EB-Assessments-1":"Physics-Ar-EB-Assessments-1","Physics-En-EB-Part1":"Physics-Ar-EB-Assessments-1","Physics-En-EB-Part2":"Physics-Ar-EB-Assessments-1","Physics-Fr-EB-Part1":"Physics-Ar-EB-Assessments-1","Chemistry-En-EB-Assessments-1":"Chemistry-Ar-EB-Assessments-1","Chemistry-Fr-EB-Assessments-1":"Chemistry-Ar-EB-Assessments-1","Chemistry-En-EB-part1":"Chemistry-Ar-EB-Assessments-1","Chemistry-En-EB-part2":"Chemistry-Ar-EB-Assessments-1","Chemistry-Fr-EB-part1":"Chemistry-Ar-EB-Assessments-1","Accuonting-En-EB-Assessments-1":"Accuonting-Ar-EB-Assessments-1","Accounting-En-EB-part1":"Accuonting-Ar-EB-Assessments-1","Accounting-En-EB-Part2":"Accuonting-Ar-EB-Assessments-1","Accounting-Fr-EB-part1":"Accuonting-Ar-EB-Assessments-1","Premiere_langue_francaise_SB_Sec3":"National_Education_Sec3_tr1","Premiere_langue_francaise_Story_Sec3":"National_Education_Sec3_tr1","Premiere_langue_francaise_WB_Sec3":"National_Education_Sec3_tr1","Une_deuxieme_langue_francaise_Sec3":"National_Education_Sec3_tr1","Biology_English_Sec3":"Biology_ARABIC_Sec3","Biology_FR_Sec3":"Biology_ARABIC_Sec3","Statistics_English_Sec3":"Statistics_Arabic_Sec3","Statistics_Fr_Sec3":"Statistics_Arabic_Sec3","pure_Mathematics_ENGLISH_Sec3":"pure_Mathematics_ARABIC_Sec3","applied_Mathematics_ENGLISH_Sec3":"pure_Mathematics_ARABIC_Sec3","pure_Mathematics_FRENCH_Sec3":"pure_Mathematics_ARABIC_Sec3","applied_Mathematics_FRENCH_Sec3":"pure_Mathematics_ARABIC_Sec3","Physics_English_Sec3":"Physics_Arabic_Sec3","Physics_French_Sec3":"Physics_Arabic_Sec3","Chemistry_English_Sec3":"Chemistry_Arabic_Sec3","Chemistry_FR_Sec3":"Chemistry_Arabic_Sec3","ICT_EN_Sec3":"ICT_AR_Sec3"};
 var GLOSS2 = {"الطاقه":["energy"],"energy":["الطاقه"],"الشغل":["work"],"work":["الشغل"],"القدره":["power"],"power":["القدره"],"السرعه":["velocity"],"velocity":["السرعه"],"العجله":["acceleration"],"acceleration":["العجله"],"الازاحه":["displacement"],"displacement":["الازاحه"],"الكتله":["mass"],"mass":["الكتله"],"الوزن":["weight"],"weight":["الوزن"],"القوه":["force"],"force":["القوه"],"الاحتكاك":["friction"],"friction":["الاحتكاك"],"الضغط":["pressure"],"pressure":["الضغط"],"الكثافه":["density"],"density":["الكثافه"],"الحراره":["heat"],"heat":["الحراره"],"درجه الحراره":["temperature"],"temperature":["درجه الحراره"],"التيار الكهربي":["electric current"],"electric current":["التيار الكهربي"],"فرق الجهد":["potential difference"],"potential difference":["فرق الجهد"],"المقاومه":["resistance"],"resistance":["المقاومه"],"قانون اوم":["ohm s law"],"ohm s law":["قانون اوم"],"الداوره الكهربيه":["electric circuit"],"electric circuit":["الداوره الكهربيه"],"المجال المغناطيسي":["magnetic field"],"magnetic field":["المجال المغناطيسي"],"الموجه":["wave"],"wave":["الموجه"],"الطول الموجي":["wavelength"],"wavelength":["الطول الموجي"],"التردد":["frequency"],"frequency":["التردد"],"السعه":["amplitude"],"amplitude":["السعه"],"الصوت":["sound"],"sound":["الصوت"],"الضوء":["light"],"light":["الضوء"],"الانعكاس":["reflection"],"reflection":["الانعكاس"],"الانكسار":["refraction"],"refraction":["الانكسار"],"العدسه":["lens"],"lens":["العدسه"],"المجال الكهرباوي":["electric field"],"electric field":["المجال الكهرباوي"],"الشحنه الكهربيه":["electric charge"],"electric charge":["الشحنه الكهربيه"],"المكثف":["capacitor"],"capacitor":["المكثف"],"المحرك":["motor"],"motor":["المحرك"],"المولد":["generator"],"generator":["المولد"],"الحث الكهرومغناطيسي":["electromagnetic induction"],"electromagnetic induction":["الحث الكهرومغناطيسي"],"الطاقه الحركيه":["kinetic energy"],"kinetic energy":["الطاقه الحركيه"],"طاقه الوضع":["potential energy"],"potential energy":["طاقه الوضع"],"كميه التحرك":["momentum"],"momentum":["كميه التحرك"],"التصادم":["collision"],"collision":["التصادم"],"الذره":["atom"],"atom":["الذره"],"الجزو":["molecule"],"molecule":["الجزو"],"الايون":["ion"],"ion":["الايون"],"التكافو":["valency"],"valency":["التكافو"],"الرابطه الايونيه":["ionic bond"],"ionic bond":["الرابطه الايونيه"],"الجدول الدوري":["periodic table"],"periodic table":["الجدول الدوري"],"الفلزات":["metals"],"metals":["الفلزات"],"اللافلزات":["nonmetals"],"nonmetals":["اللافلزات"],"الاكسده":["oxidation"],"oxidation":["الاكسده"],"الاختزال":["reduction"],"reduction":["الاختزال"],"التفاعل الكيمياوي":["chemical reaction"],"chemical reaction":["التفاعل الكيمياوي"],"المحلول":["solution"],"solution":["المحلول"],"الحمض":["acid"],"acid":["الحمض"],"القاعده":["base"],"base":["القاعده"],"الملح":["salt"],"salt":["الملح"],"التركيز":["concentration"],"concentration":["التركيز"],"التحليل الكهربي":["electrolysis"],"electrolysis":["التحليل الكهربي"],"العناصر الانتقاليه":["transition elements"],"transition elements":["العناصر الانتقاليه"],"الهيدروكربونات":["hydrocarbons"],"hydrocarbons":["الهيدروكربونات"],"الالكانات":["alkanes"],"alkanes":["الالكانات"],"الالكينات":["alkenes"],"alkenes":["الالكينات"],"الكحولات":["alcohols"],"alcohols":["الكحولات"],"الاحماض الامينيه":["amino acids"],"amino acids":["الاحماض الامينيه"],"العدد الذري":["atomic number"],"atomic number":["العدد الذري"],"العدد الكتلي":["mass number"],"mass number":["العدد الكتلي"],"النظاور":["isotopes"],"isotopes":["النظاور"],"الغازات النبيله":["noble gases"],"noble gases":["الغازات النبيله"],"التحليل الكيمياوي":["chemical analysis"],"chemical analysis":["التحليل الكيمياوي"],"الرواسب":["precipitate"],"precipitate":["الرواسب"],"الخليه":["cell"],"cell":["الخليه"],"النواه":["nucleus"],"nucleus":["النواه"],"السيتوبلازم":["cytoplasm"],"cytoplasm":["السيتوبلازم"],"الانقسام الميتوزي":["mitosis"],"mitosis":["الانقسام الميتوزي"],"الانقسام الميوزي":["meiosis"],"meiosis":["الانقسام الميوزي"],"الحمض النووي":["dna"],"dna":["الحمض النووي"],"الجين":["gene"],"gene":["الجين"],"الكروموسوم":["chromosome"],"chromosome":["الكروموسوم"],"الوراثه":["heredity"],"heredity":["الوراثه"],"الطفره":["mutation"],"mutation":["الطفره"],"التنفس الخلوي":["cellular respiration"],"cellular respiration":["التنفس الخلوي"],"البناء الضووي":["photosynthesis"],"photosynthesis":["البناء الضووي"],"التمثيل الغذاوي":["metabolism"],"metabolism":["التمثيل الغذاوي"],"الهرمونات":["hormones"],"hormones":["الهرمونات"],"الجهاز العصبي":["nervous system"],"nervous system":["الجهاز العصبي"],"الجهاز الدوري":["circulatory system"],"circulatory system":["الجهاز الدوري"],"الجهاز التنفسي":["respiratory system"],"respiratory system":["الجهاز التنفسي"],"الجهاز الهضمي":["digestive system"],"digestive system":["الجهاز الهضمي"],"المناعه":["immunity"],"immunity":["المناعه"],"الانسجه":["tissues"],"tissues":["الانسجه"],"الاعضاء":["organs"],"organs":["الاعضاء"],"التكاثر":["reproduction"],"reproduction":["التكاثر"],"الدعامه":["support"],"support":["الدعامه"],"الحركه":["movement"],"movement":["الحركه"],"النتح":["transpiration"],"transpiration":["النتح"],"الجينوم البشري":["human genome"],"human genome":["الجينوم البشري"],"الانزيمات":["enzymes"],"enzymes":["الانزيمات"],"البروتينات":["proteins"],"proteins":["البروتينات"],"الكربوهيدرات":["carbohydrates"],"carbohydrates":["الكربوهيدرات"],"المعادله":["equation"],"equation":["المعادله"],"الداله":["function"],"function":["الداله"],"النهايه":["limit"],"limit":["النهايه"],"الاشتقاق":["differentiation"],"differentiation":["الاشتقاق"],"التكامل":["integration"],"integration":["التكامل"],"المتجه":["vector"],"vector":["المتجه"],"الاحتمال":["probability"],"probability":["الاحتمال"],"الاحصاء":["statistics"],"statistics":["الاحصاء"],"المتوسط":["mean"],"mean":["المتوسط"],"الوسيط":["median"],"median":["الوسيط"],"الانحراف المعياري":["standard deviation"],"standard deviation":["الانحراف المعياري"],"المثلث":["triangle"],"triangle":["المثلث"],"المحيط":["perimeter"],"perimeter":["المحيط"],"الداوره":["circle"],"circle":["الداوره"],"نصف القطر":["radius"],"radius":["نصف القطر"],"الزاويه":["angle"],"angle":["الزاويه"],"الوتر":["hypotenuse"],"hypotenuse":["الوتر"],"التشابه":["similarity"],"similarity":["التشابه"],"التطابق":["congruence"],"congruence":["التطابق"],"المضلع":["polygon"],"polygon":["المضلع"],"القطع المكافو":["parabola"],"parabola":["القطع المكافو"],"اللوغاريتم":["logarithm"],"logarithm":["اللوغاريتم"],"الاس":["exponent"],"exponent":["الاس"],"المتتابعه":["sequence"],"sequence":["المتتابعه"],"المتسلسله":["series"],"series":["المتسلسله"],"الاعداد المركبه":["complex numbers"],"complex numbers":["الاعداد المركبه"],"المتباينه":["inequality"],"inequality":["المتباينه"],"التفاضل":["calculus"],"calculus":["التفاضل"],"البرمجه":["programming"],"programming":["البرمجه"],"الخوارزميه":["algorithm"],"algorithm":["الخوارزميه"],"قاعده البيانات":["database"],"database":["قاعده البيانات"],"الشبكه":["network"],"network":["الشبكه"],"الانترنت":["internet"],"internet":["الانترنت"],"المتصفح":["browser"],"browser":["المتصفح"],"الملف":["file"],"file":["الملف"],"المجلد":["folder"],"folder":["المجلد"],"الذاكره":["memory"],"memory":["الذاكره"],"نظام التشغيل":["operating system"],"operating system":["نظام التشغيل"],"البرنامج":["software"],"software":["البرنامج"],"الامن السيبراني":["cybersecurity"],"cybersecurity":["الامن السيبراني"],"كلمه المرور":["password"],"password":["كلمه المرور"],"البيانات":["data"],"data":["البيانات"],"المعلومات":["information"],"information":["المعلومات"],"الذكاء الاصطناعي":["artificial intelligence"],"artificial intelligence":["الذكاء الاصطناعي"],"المتغير":["variable"],"variable":["المتغير"],"الحلقه التكراريه":["loop"],"loop":["الحلقه التكراريه"]};
 /* cross-language expansion: the student asks in Arabic about a book printed in English,
@@ -57,6 +59,53 @@ function expandTerms(ts, q) {
 
 var BOOKMETA={"English_language_kg1_t1":["kg","english","اللغة الإنجليزية، المستوى الأول (KG1)"],"English_language_kg2_t1":["kg","english","اللغة الإنجليزية، المستوى الثاني (KG2)"],"Arabic_langugae_kg1_t1":["kg","arabic","اللغة العربية، المستوى الأول (KG1)"],"Arabic_langugae_kg2_t1":["kg","arabic","اللغة العربية، المستوى الثاني (KG2)"],"Educational_media_Pep1_Tr1":["prep-1","other","الإعلام التربوي"],"Islamic_Education_Prep1_T1":["prep-1","islamic","التربية الدينية الإسلامية"],"Christian_Education_Prep1_T1":["prep-1","islamic","التربية الدينية المسيحية"],"Thetar_prep1_Tr1":["prep-1","other","التربية المسرحية"],"Librarie_research_skills_prep1_Tr1":["prep-1","other","المكتبات ومهارات البحث"],"Industry_Skills_prep1_t1":["prep-1","other","مهارات الصناعة وريادة الأعمال"],"Social_Studies_Prep1_T1":["prep-1","social","الدراسات الاجتماعية"],"Math_Prep1_T1":["prep-1","math","الرياضيات"],"Science_Prep1_T1":["prep-1","science","العلوم"],"ICT_ARABIC_Prp1_TR1":["prep-1","science","الكمبيوتر وتكنولوجيا المعلومات والاتصالا"],"English_Prep1_T1":["prep-1","english","اللغة الإنجليزية (لغة أجنبية أولى)"],"Arabic_Prep1_T1":["prep-1","arabic","اللغة العربية"],"Math_EN_Prp1_T1":["prep-1","math","الرياضيات (بالإنجليزية)"],"Science_EN_Prp1_TR1.":["prep-1","science","العلوم (بالإنجليزية)"],"Science_FR_Prp1_TR1":["prep-1","science","العلوم (بالفرنسية)"],"English_sec_lang_prep1_t1":["prep-1","english","اللغة الإنجليزية (لغة أجنبية ثانية)"],"TEXTBOOK":["prep-1","other","اللغة اليابانية — كتاب الطالب"],"EJSWorkbook":["prep-1","other","اللغة اليابانية — كراسة التدريبات"],"Islamic_religion_prep2_t1":["prep-2","islamic","التربية الدينية الإسلامية"],"Cristian_religion_prep2_t1":["prep-2","islamic","التربية الدينية المسيحية"],"Libraries_2prep_tr1":["prep-2","other","المكتبات ومهارات البحث"],"Agriculture_2_Preparatory_TR1":["prep-2","other","مهارات الزراعة وريادة الأعمال"],"Industry_Prep2_T1":["prep-2","other","مهارات الصناعة وريادة الأعمال"],"Social_studies_prep2_t1":["prep-2","social","الدراسات الاجتماعية"],"Math_Ar_prep2_t1":["prep-2","math","الرياضيات"],"Science_Ar_prep2_t1":["prep-2","science","العلوم"],"ICT_ARABIC_Prp2_TR1":["prep-2","science","الكمبيوتر وتكنولوجيا المعلومات والاتصالا"],"English_language_prep2_t1":["prep-2","english","اللغة الإنجليزية (لغة أجنبية أولى)"],"Arabic_language_prep2_t1":["prep-2","arabic","اللغة العربية"],"Math_EN_Prp2_T1":["prep-2","math","الرياضيات (بالإنجليزية)"],"Science_EN_Pep2_T1":["prep-2","science","العلوم (بالإنجليزية)"],"ICT_EN_Prp2_Tr1":["prep-2","science","الكمبيوتر وتكنولوجيا المعلومات والاتصالا"],"Math_FR_Prp2_T1":["prep-2","math","الرياضيات (بالفرنسية)"],"Science_FR_Pep2_T1":["prep-2","science","العلوم (بالفرنسية)"],"English_sec_lang_prep2_t1":["prep-2","english","اللغة الإنجليزية (لغة أجنبية ثانية)"],"Italiano_prep2_t1":["prep-2","other","اللغة الإيطالية (لغة أجنبية ثانية)"],"Edu_media_prep3_t1":["prep-3","other","الإعلام التربوي"],"Islamic_religion_prep3_t1":["prep-3","islamic","التربية الدينية الإسلامية"],"Cristian_Prp3_Tr1":["prep-3","islamic","التربية الدينية المسيحية"],"Theatre_Edu_prep3_t1":["prep-3","other","التربية المسرحية"],"Social_studies_prep3_t1":["prep-3","social","الدراسات الاجتماعية"],"Math_Ar_prep3_t1":["prep-3","math","الرياضيات"],"Science_AR_Prp3_Tr1":["prep-3","science","العلوم"],"ICT_ARABIC_Prp3_TR1":["prep-3","science","الكمبيوتر وتكنولوجيا المعلومات والاتصالا"],"English_language_prep3_t1":["prep-3","english","اللغة الإنجليزية (لغة أجنبية أولى)"],"Arabic_language_prep3_t1":["prep-3","arabic","اللغة العربية"],"Math_EN_prep3_t1":["prep-3","math","الرياضيات (بالإنجليزية)"],"Science_EN_Prp3_TR1":["prep-3","science","العلوم (بالإنجليزية)"],"ICT_EN_Prp3_TR1":["prep-3","science","الكمبيوتر وتكنولوجيا المعلومات والاتصالا"],"Math_fr_prep3_t1":["prep-3","math","الرياضيات (بالفرنسية)"],"Science_FR_Prp3_TR1":["prep-3","science","العلوم (بالفرنسية)"],"English_sec_lang_prep3_t1":["prep-3","english","اللغة الإنجليزية (لغة أجنبية ثانية)"],"Islamic_religion_prim1_t1":["primary-1","islamic","التربية الدينية الإسلامية"],"Cristian_religion_prim1_t1":["primary-1","islamic","التربية الدينية المسيحية"],"Math_Ar_prim1_t1":["primary-1","math","الرياضيات"],"English_language_prim1_t1":["primary-1","english","اللغة الإنجليزية"],"Arabic_language_prim1_t1":["primary-1","arabic","اللغة العربية"],"Math_EN_P1_T1":["primary-1","math","الرياضيات (بالإنجليزية)"],"Math_FR_P1_T1":["primary-1","math","الرياضيات (بالفرنسية)"],"Islamic_religion_prim2_t1":["primary-2","islamic","التربية الدينية الإسلامية"],"Cristian_religion_prim2_t1":["primary-2","islamic","التربية الدينية المسيحية"],"Math_Ar_prim2_t1":["primary-2","math","الرياضيات"],"English_language_prim2_t1":["primary-2","english","اللغة الإنجليزية"],"Arabic_language_prim2_t1":["primary-2","arabic","اللغة العربية"],"Math_EN_P2_T1":["primary-2","math","الرياضيات (بالإنجليزية)"],"Islamic_religion_prim3_t1":["primary-3","islamic","التربية الدينية الإسلامية"],"Cristian_religion_prim3_t1":["primary-3","islamic","التربية الدينية المسيحية"],"Math_Ar_prim3_t1":["primary-3","math","الرياضيات"],"English_language_prim3_t1":["primary-3","english","اللغة الإنجليزية"],"Arabic_language_prim3_t1":["primary-3","arabic","اللغة العربية"],"Math_EN_P3_T1":["primary-3","math","الرياضيات (بالإنجليزية)"],"Math_FR_P3_T1":["primary-3","math","الرياضيات (بالفرنسية)"],"Islamic_religion_prim4_t1":["primary-4","islamic","التربية الدينية الإسلامية"],"Cristian_religion_prim4_t1":["primary-4","islamic","التربية الدينية المسيحية"],"Theater_prim4_t1":["primary-4","other","التربية المسرحية"],"Libraries_prim4_t1":["primary-4","other","المكتبات ومهارات البحث"],"Family_management_Prim4_TR1":["primary-4","other","مهارات إدارة الأسرة وريادة الأعمال"],"Farming_skills_prim4_t1":["primary-4","other","مهارات الزراعة وريادة الأعمال"],"Social_studies_prim4_t1":["primary-4","social","الدراسات الاجتماعية"],"Math_Ar_prim4_t1":["primary-4","math","الرياضيات"],"Science_Ar_prim4_t1":["primary-4","science","العلوم"],"English_language_prim4_t1":["primary-4","english","اللغة الإنجليزية"],"Arabic_language_prim4_t1":["primary-4","arabic","اللغة العربية"],"ICT_ARABIC_Prim4_TR1":["primary-4","science","تكنولوجيا المعلومات والاتصالات"],"Math_EN_P4_T1":["primary-4","math","الرياضيات (بالإنجليزية)"],"Science_EN_PRIM4_Tr1":["primary-4","science","العلوم (بالإنجليزية)"],"Math_FR_P4_T1":["primary-4","math","الرياضيات (بالفرنسية)"],"Science_FR_prim4_TR1":["primary-4","science","العلوم (بالفرنسية)"],"Islamic_prim5_tr1":["primary-5","islamic","التربية الدينية الإسلامية"],"Cristian_reliogion_prim5_t1":["primary-5","islamic","التربية الدينية المسيحية"],"Theater_prim5_t1":["primary-5","other","التربية المسرحية"],"Libraries_prim5_t1":["primary-5","other","المكتبات ومهارات البحث"],"Family_management_Prim5_TR1":["primary-5","other","مهارات إدارة الأسرة وريادة الأعمال"],"Farming_skills_prim5_t1":["primary-5","other","مهارات الزراعة وريادة الأعمال"],"Social_studies_prim5_t1":["primary-5","social","الدراسات الاجتماعية"],"Math_Ar_prim5_t1":["primary-5","math","الرياضيات"],"Science_Ar_prim5_t1":["primary-5","science","العلوم"],"English_language_prim5_t1":["primary-5","english","اللغة الإنجليزية"],"Arabic_langugae_prim5_t1":["primary-5","arabic","اللغة العربية"],"ICT_ARABIC_Prim5_TR1":["primary-5","science","تكنولوجيا المعلومات والاتصالات"],"Math_EN_prim5_t1":["primary-5","math","الرياضيات (بالإنجليزية)"],"Science_EN_Prim5_TR1":["primary-5","science","العلوم (بالإنجليزية)"],"Math_FR_prim5_TR1":["primary-5","math","الرياضيات (بالفرنسية)"],"Science_FR_prim5_TR1":["primary-5","science","العلوم (بالفرنسية)"],"Educational_Media_prim6_t1":["primary-6","other","الإعلام التربوي"],"Islamic_Education_Primary6_T1":["primary-6","islamic","التربية الدينية الإسلامية"],"Christian_Education_Primary6_T1":["primary-6","islamic","التربية الدينية المسيحية"],"Libraries_prim6_t1":["primary-6","other","المكتبات ومهارات البحث"],"Family_management_Prim6_TR1":["primary-6","other","مهارات إدارة الأسرة وريادة الأعمال"],"Farming_skills_prim6_t1":["primary-6","other","مهارات الزراعة وريادة الأعمال"],"Social_Studies_Primary6_T1":["primary-6","social","الدراسات الاجتماعية"],"Math_Primary6_T1":["primary-6","math","الرياضيات"],"Science_Primary6_T1":["primary-6","science","العلوم"],"English_Primary6_T1":["primary-6","english","اللغة الإنجليزية"],"Arabic_Primary6_T1":["primary-6","arabic","اللغة العربية"],"ICT_ARABIC_Prim6_TR1":["primary-6","science","تكنولوجيا المعلومات والاتصالات"],"Math_EN_P6_T1":["primary-6","math","الرياضيات (بالإنجليزية)"],"Science_EN_prim6_TR1":["primary-6","science","العلوم (بالإنجليزية)"],"Math_FR_P6_T1":["primary-6","math","الرياضيات (بالفرنسية)"],"Science_FR_prim6_TR1":["primary-6","science","العلوم (بالفرنسية)"],"deen_islamy_1sec_t1_t2":["sec-1","islamic","التربية الدينية الإسلامية"],"Christian_1sec_t1":["sec-1","islamic","التربية الدينية المسيحية"],"ICT_AR__Sec1_Tr1":["sec-1","other","البرمجة والذكاء الاصطناعي"],"History_Sec1_Tr1":["sec-1","social","التاريخ"],"Mathematics_AR_Tr1_Secondary":["sec-1","math","الرياضيات"],"integratedscience_ARABIC_1_Secondary_TR1":["sec-1","science","العلوم المتكاملة"],"Philosophy_and_Logic_Tr1_1sec":["sec-1","other","الفلسفة والمنطق"],"English_1sec_t1":["sec-1","english","اللغة الإنجليزية (لغة أجنبية أولى)"],"arabic_1sec_t1":["sec-1","arabic","اللغة العربية"],"Arabic_language_STORY_Sec1_Tr1":["sec-1","arabic","اللغة العربية: القصة"],"naho_general_TR1_1sec":["sec-1","arabic","اللغة العربية: القواعد الأساسية للنحو وا"],"ICT_EN__Sec1_Tr1":["sec-1","english","البرمجة والذكاء الاصطناعي (بالإنجليزية)"],"Mathematics_EN_Tr1_Secondary":["sec-1","math","الرياضيات (بالإنجليزية)"],"integratedscience_EN_1_Secondary_TR1":["sec-1","science","العلوم المتكاملة (بالإنجليزية)"],"Mathematics_FR_Tr1_Secondary":["sec-1","math","الرياضيات (بالفرنسية)"],"integratedscience_FR_1_Secondary_TR1":["sec-1","science","العلوم المتكاملة (بالفرنسية)"],"Premiere_langue_francaise_Sec1_Tr1":["sec-1","french","اللغة الفرنسية (لغة أجنبية أولى)"],"Premiere_langue_francaise_STORY_Sec1_Tr1":["sec-1","french","اللغة الفرنسية لغة أولى: القصة"],"Premiere_langue_francaise_WB_Sec1_Tr1":["sec-1","french","اللغة الفرنسية لغة أولى: كراسة التدريبات"],"Deutschl_anguage_Sec1_Tr1":["sec-1","other","اللغة الألمانية (لغة أجنبية ثانية)"],"Espanol_language_Sec1_Tr1":["sec-1","other","اللغة الإسبانية (لغة أجنبية ثانية)"],"English_second_language_secondary1":["sec-1","english","اللغة الإنجليزية (لغة أجنبية ثانية)"],"Italiano_language_Sec1_Tr1":["sec-1","other","اللغة الإيطالية (لغة أجنبية ثانية)"],"Une_deuxieme_langue_francaise_Sec1_Tr1":["sec-1","french","اللغة الفرنسية (لغة أجنبية ثانية)"],"Islamic_religion_Sec2_Tr1":["sec-2","islamic","التربية الدينية الإسلامية"],"Christian_religion_Sec2_Tr1":["sec-2","islamic","التربية الدينية المسيحية"],"Citizenship_and_Human_Rights_Sec2_Tr1":["sec-2","other","المواطنة وحقوق الإنسان"],"History_Sec2_Tr1":["sec-2","social","التاريخ"],"pure_Mathematics_ARABIC_Sec2_Tr1":["sec-2","math","الرياضيات البحتة"],"General_Mathematics_ARABIC_Sec2_Tr1":["sec-2","math","الرياضيات العامة"],"Physics_Arabic_2_Secondary_TR1":["sec-2","science","الفيزياء"],"Chemistry_Arabic_2_Secondary_TR1":["sec-2","science","الكيمياء"],"English_language_2sec_t1":["sec-2","english","اللغة الإنجليزية (لغة أجنبية أولى)"],"Arabic_language_Sec2_Tr1":["sec-2","arabic","اللغة العربية"],"Arabic_language_Story_Sec2_Tr1":["sec-2","arabic","اللغة العربية: القصة"],"Application_Mathematics_AR_Sec2_Tr1":["sec-2","math","تطبيقات الرياضيات"],"ICT_AR_SEC2_Tr1":["sec-2","science","تكنولوجيا المعلومات والاتصالات"],"Geography_Sec2_Tr1":["sec-2","social","جغرافيا التنمية"],"Psychologyand_sociology_Sec2_Tr1":["sec-2","other","علم النفس والاجتماع"],"pure_Mathematics_ENGLISH_Sec2_Tr1":["sec-2","math","الرياضيات البحتة (بالإنجليزية)"],"General_Mathematics_ENGLISH_Sec2_Tr1":["sec-2","math","الرياضيات العامة (بالإنجليزية)"],"Physics_EN_Secondary2_TR1":["sec-2","science","الفيزياء (بالإنجليزية)"],"chemistry_English_Sec2_TR1":["sec-2","science","الكيمياء (بالإنجليزية)"],"Application_Mathematics_EN_Sec2_Tr1":["sec-2","math","تطبيقات الرياضيات (بالإنجليزية)"],"ICT_En_SEC2_Tr1":["sec-2","science","تكنولوجيا المعلومات والاتصالات (بالإنجلي"],"pure_Mathematics_FR_Sec2_Tr1":["sec-2","math","الرياضيات البحتة (بالفرنسية)"],"Physics_F_Secondary2_TR1":["sec-2","science","الفيزياء (بالفرنسية)"],"chemistry_FR_Sec2_TR1":["sec-2","science","الكيمياء (بالفرنسية)"],"Premiere_langue_francaise_SB_Sec2_Tr1-125":["sec-2","french","اللغة الفرنسية (لغة أجنبية أولى)"],"Premiere_langue_francaise_STORY_Sec2_Tr1":["sec-2","french","اللغة الفرنسية لغة أولى: القصة"],"Premiere_langue_francaise_WB_Sec2_Tr1":["sec-2","french","اللغة الفرنسية لغة أولى: كراسة التدريبات"],"Application_des_Mathematiques_FR_Sec2_Tr1":["sec-2","math","تطبيقات الرياضيات (بالفرنسية)"],"Deutsch_language_Sec2_Tr1":["sec-2","other","اللغة الألمانية (لغة أجنبية ثانية)"],"Espanol_language_Sec2_Tr1":["sec-2","other","اللغة الإسبانية (لغة أجنبية ثانية)"],"English_second_language_secondary2":["sec-2","english","اللغة الإنجليزية (لغة أجنبية ثانية)"],"Italiano_language_Sec2_Tr1":["sec-2","other","اللغة الإيطالية (لغة أجنبية ثانية)"],"Une_deuxieme_langue_francaise_Sec2_Tr1":["sec-2","french","اللغة الفرنسية (لغة أجنبية ثانية)"],"FinancialLiteracy-Ar-EB-part1":["sec-2-baccalaureate","other","الثقافة المالية"],"FinancialLiteracy-En-EB-part1":["sec-2-baccalaureate","english","الثقافة المالية (بالإنجليزية)"],"Business-En-EB-Assessments-1":["sec-2-baccalaureate","english","تقييمات إدارة الأعمال (بالإنجليزية)، الج"],"Business-AR-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات إدارة الأعمال، الجزء الأول"],"Programming-ArtificialIntelligence-En-EB-Assessments-1":["sec-2-baccalaureate","english","تقييمات البرمجة والذكاء الاصطناعي (بالإن"],"Programming-ArtificialIntelligence-Ar-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات البرمجة والذكاء الاصطناعي، الجزء"],"EgyptianHistory-Ar-EB-Assessments-1":["sec-2-baccalaureate","social","تقييمات التاريخ الوطني، الجزء الأول"],"Mathematics-En-EB-Assessments-1":["sec-2-baccalaureate","math","تقييمات الرياضيات (بالإنجليزية)، الجزء ا"],"Mathematics-Ar-EB-Assessments-1":["sec-2-baccalaureate","math","تقييمات الرياضيات، الجزء الأول"],"Physics-En-EB-Assessments-1":["sec-2-baccalaureate","science","تقييمات الفيزياء (بالإنجليزية)، الجزء ال"],"Physics-Ar-EB-Assessments-1":["sec-2-baccalaureate","science","تقييمات الفيزياء، الجزء الأول"],"Chemistry-En-EB-Assessments-1":["sec-2-baccalaureate","science","تقييمات الكيمياء (بالإنجليزية)، الجزء ال"],"Chemistry-Fr-EB-Assessments-1":["sec-2-baccalaureate","science","تقييمات الكيمياء (بالفرنسية)، الجزء الأو"],"Chemistry-Ar-EB-Assessments-1":["sec-2-baccalaureate","science","تقييمات الكيمياء، الجزء الأول"],"german-L2-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات اللغة الألمانية، الجزء الأول"],"Spanish-L2-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات اللغة الإسبانية، الجزء الأول"],"Eng-L1-EB-Assessments-1":["sec-2-baccalaureate","english","تقييمات اللغة الإنجليزية (لغة أولى)، الج"],"Italy-L2-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات اللغة الإيطالية، الجزء الأول"],"Chinese-L2-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات اللغة الصينية، الجزء الأول"],"Arabic-EB-Assessments-1":["sec-2-baccalaureate","arabic","تقييمات اللغة العربية، الجزء الأول"],"Frensh-L1-EB-Assessments-1":["sec-2-baccalaureate","french","تقييمات اللغة الفرنسية (لغة أولى)، الجزء"],"Frensh-L2-EB-Assessments-1":["sec-2-baccalaureate","french","تقييمات اللغة الفرنسية (لغة ثانية)، الجز"],"Accuonting-En-EB-Assessments-1":["sec-2-baccalaureate","english","تقييمات المحاسبة (بالإنجليزية)، الجزء ال"],"Accuonting-Ar-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات المحاسبة، الجزء الأول"],"Psychology-EB-Assessments-1":["sec-2-baccalaureate","other","تقييمات علم النفس، الجزء الأول"],"EgyptianHistory-Ar-EB-part1":["sec-2-baccalaureate","social","التاريخ الوطني (المصري)، الجزء الأول"],"EgyptianHistory-Ar-EB-part2":["sec-2-baccalaureate","social","التاريخ الوطني (المصري)، الجزء الثاني"],"Eng-L1-EB-Part1":["sec-2-baccalaureate","english","اللغة الإنجليزية (لغة أجنبية أولى)، الجز"],"Eng-L1-EB-Part2":["sec-2-baccalaureate","english","اللغة الإنجليزية (لغة أجنبية أولى)، الجز"],"Arabic-EB-part1":["sec-2-baccalaureate","arabic","اللغة العربية، الجزء الأول"],"Arabic-EB-part2":["sec-2-baccalaureate","arabic","اللغة العربية، الجزء الثاني"],"Story-En-EB-L1":["sec-2-baccalaureate","english","قصة اللغة الإنجليزية: The Lost World"],"Story-Ar-EB":["sec-2-baccalaureate","arabic","قصة اللغة العربية: من روائع الأدب العربي"],"Business-En-EB-Part1":["sec-2-baccalaureate","english","إدارة الأعمال (بالإنجليزية)، الجزء الأول"],"Business-En-EB-part2":["sec-2-baccalaureate","english","إدارة الأعمال (بالإنجليزية)، الجزء الثان"],"Programming-ArtificialIntelligence-En-EB-part1":["sec-2-baccalaureate","english","البرمجة والذكاء الاصطناعي (بالإنجليزية)،"],"Programming-ArtificialIntelligence-En-EB-part2":["sec-2-baccalaureate","english","البرمجة والذكاء الاصطناعي (بالإنجليزية)،"],"Mathematics-En-EB-Part1":["sec-2-baccalaureate","math","الرياضيات (بالإنجليزية)، الجزء الأول"],"Mathematics-En-EB-Part2":["sec-2-baccalaureate","math","الرياضيات (بالإنجليزية)، الجزء الثاني"],"Physics-En-EB-Part1":["sec-2-baccalaureate","science","الفيزياء (بالإنجليزية)، الجزء الأول"],"Physics-En-EB-Part2":["sec-2-baccalaureate","science","الفيزياء (بالإنجليزية)، الجزء الثاني"],"Chemistry-En-EB-part1":["sec-2-baccalaureate","science","الكيمياء (بالإنجليزية)، الجزء الأول"],"Chemistry-En-EB-part2":["sec-2-baccalaureate","science","الكيمياء (بالإنجليزية)، الجزء الثاني"],"Accounting-En-EB-part1":["sec-2-baccalaureate","english","المحاسبة (بالإنجليزية)، الجزء الأول"],"Accounting-En-EB-Part2":["sec-2-baccalaureate","english","المحاسبة (بالإنجليزية)، الجزء الثاني"],"Business-Fr-EB-Part1":["sec-2-baccalaureate","french","إدارة الأعمال (بالفرنسية)، الجزء الأول"],"Mathematics-Fr-EB-Part2":["sec-2-baccalaureate","math","الرياضيات (بالفرنسية)، الجزء الأول"],"Physics-Fr-EB-Part1":["sec-2-baccalaureate","science","الفيزياء (بالفرنسية)، الجزء الأول"],"Chemistry-Fr-EB-part1":["sec-2-baccalaureate","science","الكيمياء (بالفرنسية)، الجزء الأول"],"French-L1-EB-part1":["sec-2-baccalaureate","french","اللغة الفرنسية (لغة أجنبية أولى)، الجزء "],"French-L1-EB-part2":["sec-2-baccalaureate","french","اللغة الفرنسية (لغة أجنبية أولى)، الجزء "],"Accounting-Fr-EB-part1":["sec-2-baccalaureate","french","المحاسبة (بالفرنسية)، الجزء الأول"],"Story-Fr-EB-L1":["sec-2-baccalaureate","french","قصة اللغة الفرنسية: La Tulipe Noire"],"german-L2-EB-Part2":["sec-2-baccalaureate","other","اللغة الألمانية (لغة أجنبية ثانية)، كتاب"],"german-L2-EB-Part1":["sec-2-baccalaureate","other","اللغة الألمانية (لغة أجنبية ثانية)، كتاب"],"Spanish-L2-EB-part1":["sec-2-baccalaureate","other","اللغة الإسبانية (لغة أجنبية ثانية)، الجز"],"Eng-L2-EB-Part1":["sec-2-baccalaureate","english","اللغة الإنجليزية (لغة أجنبية ثانية)، الج"],"Italy-L2-EB-part1":["sec-2-baccalaureate","other","اللغة الإيطالية (لغة أجنبية ثانية)، الجز"],"Chinese-L2-EB-part1":["sec-2-baccalaureate","other","اللغة الصينية (لغة أجنبية ثانية)، الجزء "],"Chinese-L2-EB-part2":["sec-2-baccalaureate","other","اللغة الصينية (لغة أجنبية ثانية)، الجزء "],"Frensh-L2-EB-part1":["sec-2-baccalaureate","french","اللغة الفرنسية (لغة أجنبية ثانية)، الجزء"],"Frensh-L2-EB-part2":["sec-2-baccalaureate","french","اللغة الفرنسية (لغة أجنبية ثانية)، الجزء"],"Business-AR-EB-Part1":["sec-2-baccalaureate","other","إدارة الأعمال، الجزء الأول"],"Business-AR-EB-Part2":["sec-2-baccalaureate","other","إدارة الأعمال، الجزء الثاني"],"Programming-ArtificialIntelligence-Ar-EB-part1":["sec-2-baccalaureate","other","البرمجة والذكاء الاصطناعي، الجزء الأول"],"Programming-ArtificialIntelligence-Ar-EB-part2":["sec-2-baccalaureate","other","البرمجة والذكاء الاصطناعي، الجزء الثاني"],"Mathematics-Ar-EB-Part1":["sec-2-baccalaureate","math","الرياضيات، الجزء الأول"],"Mathematics-Ar-EB-Part2":["sec-2-baccalaureate","math","الرياضيات، الجزء الثاني"],"Physics-Ar-EB-part1":["sec-2-baccalaureate","science","الفيزياء، الجزء الأول"],"Physics-Ar-EB-part2":["sec-2-baccalaureate","science","الفيزياء، الجزء الثاني"],"Chemistry-Ar-EB-part1":["sec-2-baccalaureate","science","الكيمياء، الجزء الأول"],"Chemistry-Ar-EB-part2":["sec-2-baccalaureate","science","الكيمياء، الجزء الثاني"],"Accuonting-Ar-EB-Part1":["sec-2-baccalaureate","other","المحاسبة، الجزء الأول"],"Accuonting-Ar-EB-Part2":["sec-2-baccalaureate","other","المحاسبة، الجزء الثاني"],"Psychology-EB-part1":["sec-2-baccalaureate","other","علم النفس، الجزء الأول"],"Psychology-EB-part2":["sec-2-baccalaureate","other","علم النفس، الجزء الثاني"],"Islamic_religion_Sec3":["sec-3","islamic","التربية الدينية الإسلامية"],"Christian_religion_Sec3":["sec-3","islamic","التربية الدينية المسيحية"],"National_Education_Sec3_tr1":["sec-3","other","التربية الوطنية"],"Biology_ARABIC_Sec3":["sec-3","science","الأحياء"],"Statistics_Arabic_Sec3":["sec-3","arabic","الإحصاء"],"History_Sec3":["sec-3","social","التاريخ"],"Geography_Sec3":["sec-3","social","الجغرافيا السياسية"],"pure_Mathematics_ARABIC_Sec3":["sec-3","math","الرياضيات البحتة"],"applied_Mathematics_ARABIC_Sec3":["sec-3","math","الرياضيات التطبيقية"],"Physics_Arabic_Sec3":["sec-3","science","الفيزياء"],"Chemistry_Arabic_Sec3":["sec-3","science","الكيمياء"],"English_language_Sec3_tr1":["sec-3","english","اللغة الإنجليزية (لغة أجنبية أولى)"],"Arabic_language_Sec3":["sec-3","arabic","اللغة العربية"],"Arabic_language_Story_Sec3":["sec-3","arabic","اللغة العربية: القصة"],"Arabic_language_NAHO_Sec3":["sec-3","arabic","اللغة العربية: القواعد الأساسية للنحو وا"],"ICT_AR_Sec3":["sec-3","science","تكنولوجيا المعلومات والاتصالات"],"Psychology_Sociology_Sec3":["sec-3","other","علم النفس والاجتماع"],"Biology_English_Sec3":["sec-3","science","الأحياء (بالإنجليزية)"],"Statistics_English_Sec3":["sec-3","english","الإحصاء (بالإنجليزية)"],"pure_Mathematics_ENGLISH_Sec3":["sec-3","math","الرياضيات البحتة (بالإنجليزية)"],"applied_Mathematics_ENGLISH_Sec3":["sec-3","math","الرياضيات التطبيقية (بالإنجليزية)"],"Physics_English_Sec3":["sec-3","science","الفيزياء (بالإنجليزية)"],"Chemistry_English_Sec3":["sec-3","science","الكيمياء (بالإنجليزية)"],"ICT_EN_Sec3":["sec-3","science","تكنولوجيا المعلومات والاتصالات (بالإنجلي"],"Biology_FR_Sec3":["sec-3","science","الأحياء (بالفرنسية)"],"Statistics_Fr_Sec3":["sec-3","french","الإحصاء (بالفرنسية)"],"pure_Mathematics_FRENCH_Sec3":["sec-3","math","الرياضيات البحتة (بالفرنسية)"],"applied_Mathematics_FRENCH_Sec3":["sec-3","math","الرياضيات التطبيقية (بالفرنسية)"],"Physics_French_Sec3":["sec-3","science","الفيزياء (بالفرنسية)"],"Chemistry_FR_Sec3":["sec-3","science","الكيمياء (بالفرنسية)"],"Premiere_langue_francaise_SB_Sec3":["sec-3","french","اللغة الفرنسية (لغة أجنبية أولى)"],"Premiere_langue_francaise_Story_Sec3":["sec-3","french","اللغة الفرنسية لغة أولى: القصة"],"Premiere_langue_francaise_WB_Sec3":["sec-3","french","اللغة الفرنسية لغة أولى: كراسة التدريبات"],"Deutsch_language_Sec3":["sec-3","other","اللغة الألمانية (لغة أجنبية ثانية)"],"Espanol_language_Sec3":["sec-3","other","اللغة الإسبانية (لغة أجنبية ثانية)"],"English_Second_Language_SEC3_Tr1":["sec-3","english","اللغة الإنجليزية (لغة أجنبية ثانية)"],"Italiano_language_Sec3":["sec-3","other","اللغة الإيطالية (لغة أجنبية ثانية)"],"Une_deuxieme_langue_francaise_Sec3":["sec-3","french","اللغة الفرنسية (لغة أجنبية ثانية)"]};
 
+
+/* what the student is told when the book cannot answer. It must be TRUE: the question is
+   usually in the curriculum, it is just in a book printed in a language he does not read,
+   and «مش في المنهج» would be a lie about his own syllabus. */
+
+/* «بالفرنساوي» / «بالانجليزي» name the language, not the subject: they must not dilute the
+   match or push a good question under the coverage threshold */
+var LANGWORDS = /(بالفرنساوي|بالفرنسية|بالفرنساوى|بالانجليزي|بالإنجليزي|بالانجليزى|بالإنجليزى|بالعربي|بالعربية|بالايطالي|بالإيطالي|بالايطالية|بالألماني|بالالماني|بالاسباني|بالإسباني|بالصيني|بالانجليزيه|بالفرنسيه)\s*/g;
+function stripLangWords(q) { return String(q || '').replace(LANGWORDS, ' ').replace(/\s+/g, ' ').trim(); }
+
+/* the subject a book is about, from its id: «chemistry» for both Chemistry_FR_Sec3 and
+   Chemistry_Arabic_Sec3, but «italiano» and «national» are different subjects even though
+   both books sit in the same family «other». */
+var SUBJ_RE = [['physics','physics'],['physic','physics'],['chem','chemistry'],['bio','biology'],['math','math'],
+  ['statistic','statistics'],['integratedscience','science'],['science','science'],['ict','ict'],['program','programming'],
+  ['arabic','arabic'],['islamic','islamic'],['cristian','islamic'],['christian','islamic'],['french','french'],['frensh','french'],
+  ['english','english'],['italiano','italian'],['deutsch','german'],['espanol','spanish'],['chinese','chinese'],
+  ['history','history'],['geograph','geography'],['psycholog','psychology'],['social','social'],['business','business'],
+  ['accuont','accounting'],['account','accounting'],['national','national'],['citizen','citizenship'],['philosoph','philosophy']];
+function subjKey(b) {
+  var s = String(b || '').toLowerCase();
+  for (var i = 0; i < SUBJ_RE.length; i++) if (s.indexOf(SUBJ_RE[i][0]) >= 0) return SUBJ_RE[i][1];
+  return s.split(/[_\-\s]+/)[0] || s;
+}
+function langOfBook(b) {
+  var t = titleOf(b) || '', id = String(b || '');
+  if (t.indexOf('بالإنجليزية') >= 0 || /(^|_)(en|english)(_|$)/i.test(id)) return 'بالإنجليزي';
+  if (t.indexOf('بالفرنسية') >= 0 || /(^|_)(fr|french|frensh|francaise)/i.test(id) || /francaise/i.test(id)) return 'بالفرنساوي';
+  if (t.indexOf('بالإيطالية') >= 0 || /italiano/i.test(id)) return 'بالإيطالي';
+  if (t.indexOf('بالألمانية') >= 0 || /deutsch/i.test(id)) return 'بالألماني';
+  if (t.indexOf('بالإسبانية') >= 0 || /espanol/i.test(id)) return 'بالإسباني';
+  if (t.indexOf('بالصينية') >= 0 || /chinese/i.test(id)) return 'بالصيني';
+  return '';
+}
+function refusalText(bookId, q) {
+  var lang = langOfBook(bookId);
+  var arabicQ = /[\u0600-\u06FF]/.test(q || '');
+  /* only a same-subject Arabic edition may be offered; a wrong pointer is worse than none */
+  var sib = AR_SIB_STRICT[bookId];
+  if (lang && arabicQ) {
+    var base = "الكتاب اللي فاتحه " + lang + "، وسؤالك عربي فمش لاقي فيه الإجابة.";
+    if (sib) base += " فيه نسخة عربية من نفس المادة: " + titleOf(sib) + " — افتحها واسأل تاني.";
+    else base += " مفيش نسخة عربية من المادة دي، فالسؤال ده مش هتلاقيه بلغتك.";
+    return base;
+  }
+  return "مش لاقي الإجابة في الكتاب ده. أقدر أشرحلك أي درس فيه — قولّي اسم الدرس، أو افتح الكتاب اللي فيه المادة.";
+}
 var GRADE_AR = { "kg": "KG", "prim-1": "أولى ابتدائي", "prim-2": "تانية ابتدائي", "prim-3": "تالتة ابتدائي", "prim-4": "رابعة ابتدائي", "prim-5": "خامسة ابتدائي", "prim-6": "سادسة ابتدائي", "prep-1": "أولى إعدادي", "prep-2": "تانية إعدادي", "prep-3": "تالتة إعدادي", "sec-1": "أولى ثانوي", "sec-2": "تانية ثانوي", "sec-3": "تالتة ثانوي" };
 var GRADE_ORDER = ["kg", "primary-1", "primary-2", "primary-3", "primary-4", "primary-5", "primary-6", "prep-1", "prep-2", "prep-3", "sec-1", "sec-2", "sec-2-baccalaureate", "sec-3"];
 function meta(b) { return BOOKMETA[b] || ["", "other", b]; }
@@ -65,9 +114,70 @@ function gradeOf(b) { return meta(b)[0]; }
 function titleOf(b) { return meta(b)[2] || b; }
 
 var IDXC = Object.create(null);
+/* The whole index lives in one gzipped key as well as in per-group keys. One bundle is one
+   KV write per rebuild instead of eighty-seven, which is what the daily write limit kept
+   stopping. Per-group keys stay as the fallback, so a missing bundle changes nothing. */
+var BUNC = null;
+async function bundleIdx(env) {
+  if (BUNC) return BUNC;
+  try {
+    var buf = await env.NEXORA_KV.get("xidx/_bundle", { type: "arrayBuffer" });
+    if (!buf) return null;
+    var ds = new DecompressionStream("gzip");
+    var stream = new Response(new Blob([buf]).stream().pipeThrough(ds));
+    BUNC = JSON.parse(await stream.text());
+    return BUNC;
+  } catch (e) { return null; }
+}
+/* ---------- cross-grade pointer ----------
+   A student often opens the wrong book: the lesson exists, but one grade away. Before we
+   tell him "not found", look in the same subject's other grades and name the book+page. */
+var GORDER = ["kg","prim-1","prim-2","prim-3","prim-4","prim-5","prim-6","prep-1","prep-2","prep-3","sec-1","sec-2","sec-2-baccalaureate","sec-3"];
+var FAMG = Object.create(null);
+function famGrades(fam) {
+  if (FAMG[fam]) return FAMG[fam];
+  var seen = Object.create(null), out = [];
+  for (var b in BOOKMETA) { var m = meta(b); if (m[1] === fam && !seen[m[0]]) { seen[m[0]] = 1; out.push(m[0]); } }
+  FAMG[fam] = out; return out;
+}
+async function crossPointer(env, bookId, q) {
+  /* A student often opens the wrong book: the lesson exists one grade away. Only a page
+     whose own heading names the topic counts as evidence — a scored page is not enough,
+     because a wrong pointer is worse than no pointer. */
+  if (!bookId) return null;
+  var fam = famOf(bookId), g = gradeOf(bookId), gi = GORDER.indexOf(g);
+  var qts = tokens(q).filter(function (t) { return t.length >= 4; });
+  if (qts.length < 2) return null;
+  var others = famGrades(fam).filter(function (x) { return x !== g; });
+  if (!others.length) return null;
+  others.sort(function (a, b) { return Math.abs(GORDER.indexOf(a) - gi) - Math.abs(GORDER.indexOf(b) - gi); });
+  for (var i = 0; i < Math.min(2, others.length); i++) {
+    var ix = null;
+    try { ix = await getIdx(env, fam, others[i]); } catch (e) { ix = null; }
+    if (!ix) continue;
+    var r = scoreIdx([ix], q, null);
+    var cands = (r.hits || []).filter(function (h) { return h.cov >= 0.8; }).slice(0, 6);
+    if (!cands.length) continue;
+    var tx = await pagesText(env, cands);
+    var ok = [];
+    cands.forEach(function (h) {
+      var head = norm(tx[h.book + ":" + h.p] || "").slice(0, 220);
+      var hit = 0;
+      qts.forEach(function (t) { if (head.indexOf(t) >= 0) hit++; });
+      if (hit >= 2) ok.push({ book: h.book, p: h.p, hit: hit });
+    });
+    if (!ok.length) continue;
+    ok.sort(function (a, b) { return (b.hit - a.hit) || (a.p - b.p); });
+    var best = ok[0];
+    return "الدرس ده مش في الكتاب المفتوح — موجود في " + titleOf(best.book) + (GRADE_AR[gradeOf(best.book)] ? " — " + GRADE_AR[gradeOf(best.book)] : "") + " ص" + best.p + ".";
+  }
+  return null;
+}
 async function getIdx(env, fam, grade) {
   var k = fam + ":" + grade;
   if (IDXC[k]) return IDXC[k];
+  var b = await bundleIdx(env);
+  if (b && b[k]) { IDXC[k] = b[k]; return b[k]; }
   var raw = await env.NEXORA_KV.get("xidx/" + k);
   if (!raw) raw = await env.NEXORA_KV.get("xidx/" + k);   /* one retry: a dropped KV read must not read as "no match" */
   if (!raw) return null;
@@ -76,6 +186,7 @@ async function getIdx(env, fam, grade) {
 
 /* score every page in the given indexes against the query */
 function scoreIdx(ixs, q, openBook) {
+  q = stripLangWords(q);
   var qts = tokens(q);
   var terms = expandTerms(qts, q);
   if (!terms.length) return { hits: [], coverage: 0, score: 0 };
@@ -196,6 +307,15 @@ async function lessonsOf(env, book) {
     return raw ? (JSON.parse(raw) || []) : [];
   } catch (e) { return []; }
 }
+function isTocAsk(q) {
+  /* the book's index is an answer ONLY when the student asks for the index */
+  var t = " " + norm(q).replace(/\s+/g, " ") + " ";
+  var W = ["فهرس", "فهرست", "محتويات الكتاب", "خريطة الكتاب", "قائمة الدروس", "الدروس اللي في الكتاب",
+           "ايه الدروس", "الكتاب فيه ايه", "فيه ايه في الكتاب", "ابدأ منين", "ابدا منين", "نبدا منين",
+           "منين ابدأ", "منين ابدا", "الوحدات والدروس", "دروس الكتاب", "عندك ايه دروس"];
+  for (var i = 0; i < W.length; i++) if (t.indexOf(norm(W[i])) >= 0) return true;
+  return false;
+}
 async function lessonFor(env, book, q) {
   try {
     var raw = await env.NEXORA_KV.get("lessons:" + book);
@@ -258,17 +378,67 @@ function isPageScoped(q) {
 /* the model must quote the sentence it is relying on, and the quote must be a substring of
    the passage it was given. an answer that cannot quote cannot be verified, so the student
    gets the passage itself instead of an explanation nobody can check. */
-function splitQuote(answer, ctx) {
+/* A quote counts as supported only when its words really are in the page text. An exact
+   substring is the normal case. A quote that lost or broke a word to OCR damage used to
+   throw away a good explanation, so a second path accepts it when the quote's words are
+   found IN ORDER inside the passage (longest common subsequence) AND the question's own
+   terms are literally in that text. Both paths compare against the page, never against
+   what the model claims about itself. */
+function quoteLcs(a, b) {
+  var n = a.length, m = b.length;
+  if (!n || !m) return 0;
+  var prev = new Array(m + 1), cur = new Array(m + 1), i, j, k, t;
+  for (j = 0; j <= m; j++) prev[j] = 0;
+  for (i = 1; i <= n; i++) {
+    cur[0] = 0;
+    for (j = 1; j <= m; j++) {
+      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    }
+    t = prev; prev = cur; cur = t;
+  }
+  return prev[m];
+}
+function questionTermsIn(q, ctx) {
+  var qt = tokens(q || "").filter(function (t) { return t.length >= 4; });
+  if (!qt.length) return true;
+  var cn = norm(ctx), hit = 0;
+  qt.forEach(function (t) { if (cn.indexOf(t) >= 0) hit++; });
+  return hit / qt.length >= 0.5;
+}
+/* A citation of a different book inside the answer is a wrong answer even when the prose is
+   right: the student would go looking for page 63 in the book he has. Only the titles we
+   actually showed the model are allowed. */
+function badBookCite(answer, picked, bookId) {
+  var allowed = {};
+  allowed[norm(titleOf(bookId))] = 1;
+  (picked || []).forEach(function (h) { allowed[norm(titleOf(h.book))] = 1; });
+  var re = /[\(\[]([^\(\)\[\]]{2,40}?)\s*[—\-–]\s*ص\s*[0-9٠-٩]{1,3}[^\(\)\[\]]{0,10}?[\)\]]/g, m;
+  while ((m = re.exec(String(answer || ""))) !== null) {
+    var t = norm(m[1]);
+    if (!t) continue;
+    var ok = false;
+    for (var k in allowed) { if (k && (k.indexOf(t) >= 0 || t.indexOf(k) >= 0)) { ok = true; break; } }
+    if (!ok) return m[1];
+  }
+  return null;
+}
+function splitQuote(answer, ctx, q) {
   var t = String(answer || "");
-  var head = t.slice(0, 400);
-  var m = head.match(/^[>\s]*[«"]([^»"]{8,300})[»"]/m) || head.match(/[«]([^»]{8,300})[»]/);
+  var head = t.slice(0, 500);
+  var m = head.match(/^[>\s]*[«"]([^»"]{8,600})[»"]/m) || head.match(/[«]([^»]{8,600})[»]/);
   if (!m) return { quote: "", body: t, ok: false };
   var quote = m[1].trim();
   var body = t.replace(m[0], "").replace(/^[>\s]+/, "").trim();
   if (/^لا يوجد/.test(quote)) return { quote: quote, body: body, ok: false };
-  var q = norm(quote), c = norm(ctx);
-  var ok = q.length >= 8 && c.indexOf(q) >= 0;
-  return { quote: quote, body: body, ok: ok };
+  var qn = norm(quote), cn = norm(ctx);
+  if (qn.length < 8) return { quote: quote, body: body, ok: false };
+  if (cn.indexOf(qn) >= 0) return { quote: quote, body: body, ok: true };
+  var qw = qn.split(" ").filter(Boolean), cw = cn.split(" ").slice(0, 5000);
+  var matched = quoteLcs(qw, cw), cov = matched / qw.length;
+  /* 0.85 with at least five words actually found: an invented sentence scores far below
+     this (measured 0.40 and 0.07), while a real sentence damaged by OCR lands at 0.86. */
+  if (cov >= 0.85 && matched >= 5 && questionTermsIn(q, ctx)) return { quote: quote, body: body, ok: true, cov: cov };
+  return { quote: quote, body: body, ok: false, cov: cov };
 }
 var ARD = "٠١٢٣٤٥٦٧٨٩";
 function toLatinNum(s) {
@@ -639,7 +809,9 @@ async function handleChat(env, body) {
   } catch (e) { }
   /* the open book wins whenever it has any real term match */
   var own = res.own || [];
-  var AR_ASK0 = /[\u0600-\u06FF]/.test(q || '') && !/[A-Za-z]{4,}/.test(q || '');
+  /* a mixed question («ترتيب الأرقام في البايثون sort») is still an Arabic question: one
+     Latin term in it does not make it a question in that language */
+  var AR_ASK0 = /[\u0600-\u06FF]/.test(q || '') && ((q || '').match(/[A-Za-z]{3,}/g) || []).length <= 1;
   var SIB0 = AR_ASK0 ? AR_SIB[bookId] : null;
   if (SIB0 && (!own.length || own[0].cov === 0)) {
     /* an Arabic question about a book printed in another language: the Arabic edition of
@@ -659,9 +831,11 @@ async function handleChat(env, body) {
   /* the open book must answer: if it has no match of its own, never borrow a sibling book */
   var ownHits = own;
   if (bookId && !SIB0 && (!ownHits.length || ownHits[0].cov === 0)) refused = true;
-  var AR_ASK = /[\u0600-\u06FF]/.test(q || '') && !/[A-Za-z]{4,}/.test(q || '');
+  var AR_ASK = AR_ASK0;
   var SIB_ONLY = !!(AR_ASK && AR_SIB[bookId]);
   var picked = res.hits.slice(0, 8);
+  var TRACE = [];
+  function snap(tag) { if (!body.dbg) return; TRACE.push(tag + ': ' + picked.slice(0, 4).map(function (h) { return h.book.slice(0, 10) + '/' + h.p + '=' + Math.round((h.s || 0) * 10) / 10 + '~' + (h.cov === undefined ? '?' : Math.round(h.cov * 100) / 100); }).join(' ')); }
   var texts = await pagesText(env, picked);
   /* re-rank with the real page text: exact phrase, adjacent pairs, junk-page penalty */
   var qts = tokens(q), ph = norm(q);
@@ -669,7 +843,6 @@ async function handleChat(env, body) {
     var t = norm(texts[h.book + ":" + h.p] || "");
     var s2 = h.s;
     if (ph.length > 4 && t.indexOf(ph) >= 0) s2 += 6;
-    for (var i = 0; i + 1 < qts.length; i++) { var bg = qts[i] + " " + qts[i + 1]; if (bg.length > 6 && t.indexOf(bg) >= 0) s2 += 2; }
     if (/^(تقديم|محتويات الكتاب|فهرس|تقييم ذاتي|الوحدة|اقرا|أقرأ)\b/.test(t.slice(0, 80))) s2 *= 0.15;
     /* index / table-of-contents pages name every lesson, so they must never win a title match */
     var head = t.slice(0, 140);
@@ -677,6 +850,7 @@ async function handleChat(env, body) {
     if ((head.match(/\.{3,}|…{2,}/g) || []).length >= 2) s2 *= 0.2;
     return { book: h.book, p: h.p, s: s2, cov: h.cov, t: texts[h.book + ":" + h.p] || "" };
   }).sort(function (a, b) { return b.s - a.s; });
+  snap('afterTextRerank');
   picked = picked.slice(0, 6);
   res.hits = picked;
   /* rerank: ask the model which candidate page actually answers the question */
@@ -698,6 +872,15 @@ async function handleChat(env, body) {
       }
     } catch (e) { }
   }
+  snap('afterModelRerank');
+  /* a page from another subject is not an answer: an Arabic question opened in an Italian
+     literature book was being answered from a citizenship book. Same subject or nothing. */
+  if (bookId) {
+    var subj0 = subjKey(bookId);
+    var sameSubj = picked.filter(function (h) { return subjKey(h.book) === subj0; });
+    if (sameSubj.length) picked = sameSubj;
+    else picked = [];
+  }
   /* drop index / exercise pages entirely when better candidates exist */
   var junkRe = /^(فهرس|محتويات الكتاب|المحتويات|الفهرس|تمارين|أسئلة الفصل|تقويم|تقييم|اختبار|اجابات|الإجابات|اختبر|أجب)/;
   var clean = picked.filter(function (h) { return !junkRe.test(String(h.t || "").slice(0, 40)); });
@@ -716,10 +899,20 @@ async function handleChat(env, body) {
           if (h.p >= allL[li].from && h.p <= allL[li].to) { agg[li] = (agg[li] || 0) + h.s; break; }
         }
       }
+      /* the lesson must hold the strongest page. Page 52 scored 437 for «تشابه المضلعات» and
+         the lesson «تشابه المثلثات» still won on title overlap, then anchored pages 59/61 to
+         1e6 and buried the page that actually answered the question. */
+      var topH = picked[0];
+      for (var ti = 1; ti < picked.length; ti++) if ((picked[ti].s || 0) > (topH.s || 0)) topH = picked[ti];
+      var topLessonIdx = -1;
+      for (var tl2 = 0; tl2 < allL.length; tl2++) {
+        if (topH.book === picked[0].book && topH.p >= allL[tl2].from && topH.p <= allL[tl2].to) { topLessonIdx = tl2; break; }
+      }
       /* rank lessons by retrieval share x question-title overlap */
       var qt = tokens(q);
       var bestI = -1, bestS = 0, bestShare = 0;
       for (var k in agg) {
+        if (topLessonIdx >= 0 && parseInt(k, 10) !== topLessonIdx) continue;
         var share = tot > 0 ? agg[k] / tot : 0;
         var lt = tokens(allL[k].title || ""), ov = 0;
         for (var qi = 0; qi < qt.length; qi++) if (lt.indexOf(qt[qi]) >= 0) ov++;
@@ -727,6 +920,7 @@ async function handleChat(env, body) {
         var sc2 = share * (1 + 0.8 * tmatch);
         if (sc2 > bestS) { bestS = sc2; bestI = parseInt(k, 10); bestShare = share; }
       }
+      if (body.dbg) TRACE.push('lessons: topH=' + topH.p + ' topLessonIdx=' + topLessonIdx + ' ranges=' + allL.map(function (l) { return l.from + '-' + l.to; }).join(',') + ' bestI=' + bestI);
       if (bestI >= 0 && tot > 0 && bestShare >= 0.34) {
         lesson = { title: allL[bestI].title, from: allL[bestI].from, to: allL[bestI].to, score: Math.round(bestShare * 100) / 100 };
         /* cite a page inside the chosen lesson, not a page from another lesson */
@@ -782,6 +976,14 @@ async function handleChat(env, body) {
             return n === 1;
           });
           if (uniq.length) bestOv = 2;
+        }
+        /* a title match must not override the pages that actually scored: «تشابه» appears in
+           both «تشابه المضلعات» and «تشابه المثلثات», and the title tie was burying page 52,
+           which scored 437, under pages 59/61 anchored to 1e6 */
+        if (bestL) {
+          var topS0 = 0, inS = 0;
+          picked.forEach(function (h) { if (h.book !== bookId) return; if ((h.s || 0) > topS0) topS0 = h.s || 0; if (h.p >= bestL.from && h.p <= bestL.to && (h.s || 0) > inS) inS = h.s || 0; });
+          if (topS0 > 0 && inS < topS0 * 0.5) { bestL = null; bestOv = 0; }
         }
         if (bestL && (bestOv >= 2 && bestOv / Math.min(qc.length, 5) >= 0.6 || bestOv === 99)) {
           lesson = { title: bestL.title, from: bestL.from, to: bestL.to, score: 1 };
@@ -847,21 +1049,37 @@ async function handleChat(env, body) {
     var t = h.t || texts[h.book + ":" + h.p];
     return t ? "[كتاب: " + titleOf(h.book) + " — صفحة " + h.p + "]\n" + t : "";
   }).filter(Boolean).join("\n\n---\n\n");
-  var answer, EXCERPT = null;
-  if (refused || !ctx) {
+  var answer, EXCERPT = null, DBG_RAW = null, DBG_QC = null, NEGDROPPED = false;
+  var NEGCLAIM = /(مش موجود|مش موجوده|غير موجود|مش لاقي|مش متغطي|مش موجود في الصفحات|لا يوجد في الصفحات)/;
+  if (refused || !ctx || isTocAsk(q)) {
+    /* TOC-ROUTE: an explicit index question is answered with the index even when pages were found */
     var hint = await bookHint(env, bookId, q, picked, texts);
     var looksInBook = !!(res.coverage >= 0.5 && picked.length);
-    if (hint && hint.text && hint.kind === 'lessonmap' && (looksInBook || !res.coverage)) {
+    var wantsToc = isTocAsk(q);
+    if (hint && hint.text && hint.kind === 'lessonmap' && wantsToc) {
+      /* TOC-ASK-ONLY: the student asked for the book's index, so the index is the answer */
       refused = false;
       answer = hint.text;
       if (hint.picked && hint.picked.length) picked = hint.picked;
+    } else if (hint && hint.text && hint.kind === 'lessonmap') {
+      /* TOC-BLOCK: he asked about a topic, not the index. Never answer a topic question with
+         a table of contents: keep the honest refusal and put the lesson list BELOW it, apart. */
+      refused = true;
+      answer = refusalText(bookId, q);
+      picked = [];
+      try { var PTR0 = await crossPointer(env, bookId, q); if (PTR0) answer = answer + "\n\n" + PTR0; } catch (e) {}
+      answer = answer + "\n\n— — —\n" + hint.text;
     } else if (looksInBook && hint && hint.text) {
       refused = false;
       answer = hint.text;
       if (hint.picked && hint.picked.length) picked = hint.picked;
     } else {
+      /* an honest refusal must not carry a page it does not believe: the student would read
+         a page that never mentions his topic as if it were the answer */
       refused = true;
-      answer = "السؤال ده مش في المنهج. أقدر أشرحلك أي درس من كتبك — قولّي اسم الدرس أو المادة.";
+      answer = refusalText(bookId, q);
+      picked = [];
+      try { var PTR = await crossPointer(env, bookId, q); if (PTR) answer = answer + "\n\n" + PTR; } catch (e) {}
     }
   } else {
     var histTxt = HIST.length ? "المحادثة اللي فاتت:\n" + HIST.map(function (m) { return (m.role === 'user' ? "الطالب: " : "أنا: ") + String(m.content).slice(0, 400); }).join("\n") + "\n\n" : "";
@@ -870,9 +1088,23 @@ async function handleChat(env, body) {
     var WANT_EXPLAIN = body.explain === true;
     LAST_PROVIDER = ""; LAST_GROUNDED = false; LAST_QUOTE = "";   /* per-request, not per-isolate */
     answer = WANT_EXPLAIN ? await askAI(env, SYS, "المقتطفات من كتب الوزارة الرسمية:\n\n" + ctx + "\n\n---\n\n" + histTxt + "سؤال الطالب: " + q) : "";
-    var qc = answer ? splitQuote(answer, ctx) : { ok: false };
+    var qc = answer ? splitQuote(answer, ctx, q) : { ok: false };
     LAST_QUOTE = qc.ok ? (qc.quote || "") : "";
     LAST_GROUNDED = !!qc.ok;
+    if (answer && !qc.ok) {
+      /* the model explained but did not copy a sentence: ask once more, only for the quote.
+         One retry is cheap and it is the difference between "no explanation" and a good one. */
+      try {
+        var ans2 = await askAI(env, SYS, "المقتطفات من كتب الوزارة الرسمية:\n\n" + ctx + "\n\n---\n\nانسخ **جملة واحدة فقط** من المقتطفات حرفيًا زي ما هي بين علامتي «» في أول سطر، وبعدها اشرح سؤالي في سطرين.\n\nسؤال الطالب: " + q);
+        if (ans2) { var qc2 = splitQuote(ans2, ctx, q); if (qc2.ok) { answer = ans2; qc = qc2; } }
+      } catch (e) { }
+    }
+    if (body.dbg) { DBG_RAW = String(answer || "").slice(0, 900); DBG_QC = { ok: !!qc.ok, cov: qc.cov, quote: qc.quote }; }
+    /* An answer that says «this is not in the pages I have» and then explains anyway is the
+       worst kind: the student cannot tell which half to trust, and the half he keeps is the
+       one that was never checked against his book. Drop the prose and let the passage speak. */
+    if (answer && NEGCLAIM.test(answer) && answer.length > 200) { answer = ""; NEGDROPPED = true; }
+    if (answer) { var BC = badBookCite(answer, picked, bookId); if (BC) { answer = ""; NEGDROPPED = true; DBG_QC = { ok: false, why: "book-cite:" + BC }; } }
     if (answer && !qc.ok) { answer = ""; }        /* could not quote its source: do not explain */
     else if (answer) { answer = qc.body; }
     answer = stripBadCites(answer, allowedPages);
@@ -959,12 +1191,16 @@ async function handleChat(env, body) {
       return (b.s || 0) - (a.s || 0);
     }).filter(function (h, i, a) { return i === a.findIndex(function (x) { return x.book === h.book && x.p === h.p; }); }).slice(0, 3).map(function (h) { return { book: h.book, title: titleOf(h.book), page: h.p, score: Math.round(h.s * 10) / 10, cov: Math.round(h.cov * 100) / 100 }; }),
     lesson: lesson ? { title: cleanLesson(lesson.title), from: lesson.from, to: lesson.to, score: Math.round(lesson.score * 100) / 100 } : null,
+    dbgRaw: body.dbg ? DBG_RAW : undefined,
+    dbgQuote: body.dbg ? DBG_QC : undefined,
+    negDropped: NEGDROPPED || undefined,
     via: LAST_PROVIDER || null,
     grounded: !!LAST_GROUNDED,
     quote: LAST_QUOTE || null,
     canExplain: true,
     busy: LAST_PROVIDER ? false : true,
     excerpt: EXCERPT || undefined,
+    trace: body.dbg ? TRACE : undefined,
     hits: body.dbg ? picked.slice(0, 8).map(function (h) { return { book: h.book, p: h.p, s: Math.round(h.s * 10) / 10 }; }) : undefined,
     index_groups: ixs.map(function (x) { return x.f + ":" + x.g; }),
     ms: { total: Date.now() - t0, load: tLoad },
@@ -1265,7 +1501,7 @@ export default {
       if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, beta: 2, kv: !!env.NEXORA_KV, ai: !!env.AI, books: Object.keys(BOOKMETA).length, providers: { groq: !!env.GROQ_KEY, gemini: !!env.GEMINI_KEY, openrouter: !!env.OPENROUTER_KEY } });
       if ((url.pathname === "/v1/chat" || url.pathname === "/beta/chat") && req.method === "POST") return await handleChat(env, await req.json());
       if (url.pathname === "/debug/ai") {
-        if (url.searchParams.get("k") !== "<DEBUG_KEY>") return json({ ok: false }, 403);
+        if (url.searchParams.get("k") !== "nexora-seed-2026") return json({ ok: false }, 403);
         var probe = "قول كلمة: تمام";
         var sysP = "انت مساعد مختصر. رد بأقل كلام.";
         var out = { ok: true, providers: {} };
@@ -1318,7 +1554,7 @@ export default {
       }
       if (url.pathname === "/admin/gen") {
         var gt = url.searchParams.get("token") || "";
-        if (gt !== (env.SEED_TOKEN || "<DEBUG_KEY>")) return bad("forbidden", "forbidden", 403);
+        if (gt !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         var gmax = parseInt(url.searchParams.get("max") || "3", 10);
         var ggr = (url.searchParams.get("grades") || "prep-3,sec-3").split(",").filter(Boolean);
         var gres = await genBatch(env, gmax, ggr);
@@ -1330,7 +1566,7 @@ export default {
       }
       if (url.pathname === "/admin/seed") {
         var tok = url.searchParams.get("token") || "";
-        if (tok !== (env.SEED_TOKEN || "<DEBUG_KEY>")) return bad("forbidden", "forbidden", 403);
+        if (tok !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         var maxPages = parseInt(url.searchParams.get("max") || "120", 10);
         var booksParam = (url.searchParams.get("books") || "").split(",").filter(Boolean);
         var all = booksParam.length ? booksParam : Object.keys(BOOKMETA);
@@ -1400,7 +1636,7 @@ export default {
         return json({ ok: true, models: out2 });
       }
       if (url.pathname === "/debug/search") {
-        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "<DEBUG_KEY>")) return bad("forbidden", "forbidden", 403);
+        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         var db = url.searchParams.get("book") || "", dq2 = url.searchParams.get("q") || "";
         var dix = await getIdx(env, famOf(db), gradeOf(db));
         if (!dix) return json({ ok: false, why: "no index for " + famOf(db) + ":" + gradeOf(db) });
@@ -1408,18 +1644,18 @@ export default {
         return json({ ok: true, indexBooks: dix.books, terms: dres.terms, hits: dres.hits.slice(0, 12).map(function (h) { return { book: h.book, page: h.p, s: Math.round(h.s * 10) / 10, cov: h.cov }; }) });
       }
       if (url.pathname === "/debug/expand") {
-        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "<DEBUG_KEY>")) return bad("forbidden", "forbidden", 403);
+        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         var dq = url.searchParams.get("q") || "";
         var dts = tokens(dq);
         return json({ ok: true, tokens: dts, expanded: expandTerms(dts, dq), glossKeys: Object.keys(GLOSS2).length });
       }
       if (url.pathname === "/debug/providers") {
-        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "<DEBUG_KEY>")) return bad("forbidden", "forbidden", 403);
+        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         return json({ ok: true, providers: PROV_STAT, note: "code=last HTTP status, empty=answered with nothing, err=times it refused" });
       }
       if (url.pathname === "/debug/groq") {
         var gs = url.searchParams.get("k") || "";
-        if (gs !== "<DEBUG_KEY>") return json({ ok: false }, 403);
+        if (gs !== "nexora-seed-2026") return json({ ok: false }, 403);
         var gr = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "content-type": "application/json", authorization: "Bearer " + (env.GROQ_KEY || "") },
