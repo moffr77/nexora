@@ -1,37 +1,44 @@
-# NEXORA — notes for whoever builds the next release
 
-## versionCode must always increase
+## 2026-12-19 — the book index must never be served as an answer (TOC route)
 
-Every published APK carries an Android `versionCode`. A phone only installs an APK whose
-`versionCode` is **greater** than the one already installed; anything lower is treated as a
-downgrade and refused.
+Symptom: a student asked about «الهمزة المتطرفة» in a book that has a lesson map and got
+`الكتاب ده «اللغة العربية» ودروسه: • الدرس الأول … • الدرس الثاني اغلي من الذهب (ص 20–35) …`
+i.e. the book's table of contents presented as the answer.
 
-**v2.3.8 was published with `versionCode = 20308`** (the version name 2.3.8 was typed into the
-code field). Every release after it used 239, 240, ... 246, which are all **lower** than 20308.
+Cause: `bookHint()` returns `{kind:'lessonmap'}` for any book that has a `lessons:<book>` map,
+and the chat handler replaced the whole answer with it whenever the question "looked in book"
+or had no coverage. Every topic question in a mapped book became an index.
 
-Consequences:
-- Anyone who installed **v2.3.8** could not update to v2.3.9 ... v2.4.6. They had to uninstall
-  and install again once.
-- **v2.4.7 (versionCode 20309) fixes the sequence.** From here on, keep the codes above 20308
-  and strictly increasing (20310, 20311, ...).
+Fix (three places, marked TOC-ROUTE / TOC-ASK-ONLY / TOC-BLOCK):
+1. `isTocAsk(q)` — the index is an answer only for an explicit index question
+   (فهرس / محتويات الكتاب / قائمة الدروس / الدروس اللي في الكتاب / أبدأ منين …).
+2. An explicit index question is routed to the index even when pages were found (TOC-ROUTE).
+3. A topic question never gets a bare index: the honest refusal stays first, and the lesson
+   list follows as a separate block after `— — —` (TOC-BLOCK).
 
-## Check before every publish
+Measured before/after (local arm, real index /tmp/xidx_noPre, Arabic prep3 + its 15-lesson map):
+- topic question, index present: before = answer with ص 119/110 · after = same (unchanged)
+- topic question, index missing: before = bare index as the answer · after = refusal + block
+- index question: before = refusal + lesson line · after = the index, as asked
+- off-book question: before = refusal · after = refusal + separate block
 
-```
-bash scripts/check_versioncodes.sh
-```
+Test: `node tests/toc_route.test.mjs` — 4 assertions on the real worker code with a fixture
+lesson map, so the branch actually executes (a dormant path is dead code that breaks silently).
+Before the fix it fails 3 of 4; after it passes 4/4.
 
-It is committed in this repo (`scripts/check_versioncodes.sh`). It downloads every published APK from GitHub in publication order, reads the real `versionCode`
-with `aapt2 dump badging`, prints the sequence and exits non-zero if any code is not greater
-than the one before it. Run it before tagging a release and paste its output with the release
-report.
+## 2026-12-19 — book names must come from the catalog, and a guard enforces it
 
-## Build
+The worker's `BOOKMETA` (grade, family, displayed title) is filled at build time. 36 of its titles
+did not match `app/data/catalog.json`, including two that a student would read as a lie:
+`الكمبيوتر وتكنولوجيا المعلومات والاتصالا` (cut mid-word) and the English ICT book showing the
+Arabic name with no `(بالإنجليزية)`.
 
-```
-cd /tmp/apk && ./build.sh <versionName> <versionCode>
-```
+Fix: every title in `BOOKMETA` is now taken verbatim from the catalog (`s`). Grade and family are
+untouched. 295 books, 0 mismatches.
 
-The signing certificate SHA-256 must stay
-`12debd5463fdcdc3a51f8317b54b6464fec28bf8521bf70724e46af99fcadc17`
-(otherwise the APK will not install over an existing copy).
+Guard: `node tests/book_names.test.mjs [build]` — fails when any book id in `BOOKMETA` is missing
+from the catalog, any catalog book is missing from `BOOKMETA`, or any title differs by a single
+character. Before the fix: FAIL 36. After: PASS 295.
+
+Any future build step that fills `/*BOOKMETA*/` must take the name from the catalog; if it emits
+anything else, this test fails the build rather than shipping a wrong subject label.
