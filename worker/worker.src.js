@@ -189,6 +189,15 @@ async function lessonsOf(env, book) {
     return raw ? (JSON.parse(raw) || []) : [];
   } catch (e) { return []; }
 }
+function isTocAsk(q) {
+  /* the book's index is an answer ONLY when the student asks for the index */
+  var t = " " + norm(q).replace(/\s+/g, " ") + " ";
+  var W = ["فهرس", "فهرست", "محتويات الكتاب", "خريطة الكتاب", "قائمة الدروس", "الدروس اللي في الكتاب",
+           "ايه الدروس", "الكتاب فيه ايه", "فيه ايه في الكتاب", "ابدأ منين", "ابدا منين", "نبدا منين",
+           "منين ابدأ", "منين ابدا", "الوحدات والدروس", "دروس الكتاب", "عندك ايه دروس"];
+  for (var i = 0; i < W.length; i++) if (t.indexOf(norm(W[i])) >= 0) return true;
+  return false;
+}
 async function lessonFor(env, book, q) {
   try {
     var raw = await env.NEXORA_KV.get("lessons:" + book);
@@ -779,13 +788,24 @@ async function handleChat(env, body) {
     return t ? "[كتاب: " + titleOf(h.book) + " — صفحة " + h.p + "]\n" + t : "";
   }).filter(Boolean).join("\n\n---\n\n");
   var answer, EXCERPT = null;
-  if (refused || !ctx) {
+  if (refused || !ctx || isTocAsk(q)) {
+    /* TOC-ROUTE: an explicit index question is answered with the index even when pages were found */
     var hint = await bookHint(env, bookId, q, picked, texts);
     var looksInBook = !!(res.coverage >= 0.5 && picked.length);
-    if (hint && hint.text && hint.kind === 'lessonmap' && (looksInBook || !res.coverage)) {
+    var wantsToc = isTocAsk(q);
+    if (hint && hint.text && hint.kind === 'lessonmap' && wantsToc) {
+      /* TOC-ASK-ONLY: the student asked for the book's index, so the index is the answer */
       refused = false;
       answer = hint.text;
       if (hint.picked && hint.picked.length) picked = hint.picked;
+    } else if (hint && hint.text && hint.kind === 'lessonmap') {
+      /* TOC-BLOCK: a topic question is never answered with a table of contents: keep the honest
+         refusal and put the lesson list BELOW it as a separate block. */
+      refused = true;
+      answer = refusalText(bookId, q);
+      picked = [];
+      try { var PTR0 = await crossPointer(env, bookId, q); if (PTR0) answer = answer + "\n\n" + PTR0; } catch (e) {}
+      answer = answer + "\n\n— — —\n" + hint.text;
     } else if (looksInBook && hint && hint.text) {
       refused = false;
       answer = hint.text;
