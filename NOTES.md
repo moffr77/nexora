@@ -18,10 +18,10 @@ Consequences:
 ## Check before every publish
 
 ```
-/tmp/check_versioncodes.sh
+bash scripts/check_versioncodes.sh
 ```
 
-It downloads every published APK from GitHub in publication order, reads the real `versionCode`
+It is committed in this repo (`scripts/check_versioncodes.sh`). It downloads every published APK from GitHub in publication order, reads the real `versionCode`
 with `aapt2 dump badging`, prints the sequence and exits non-zero if any code is not greater
 than the one before it. Run it before tagging a release and paste its output with the release
 report.
