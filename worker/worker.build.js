@@ -1668,6 +1668,13 @@ export default {
         }
         return json({ ok: true, models: out2 });
       }
+      if (url.pathname === "/debug/kv") {
+        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
+        var kk = (url.searchParams.get("keys") || "").split(",").filter(Boolean).slice(0, 60);
+        var fo = {};
+        for (var ki = 0; ki < kk.length; ki++) { var vv = await env.NEXORA_KV.get(kk[ki]); fo[kk[ki]] = vv ? vv.length : null; }
+        return json({ ok: true, found: fo });
+      }
       if (url.pathname === "/debug/search") {
         if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         var db = url.searchParams.get("book") || "", dq2 = url.searchParams.get("q") || "";
