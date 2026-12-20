@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans7:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans8:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -1127,32 +1127,7 @@ async function handleChat(env, body) {
           }
         } catch (e) { }
       }
-      /* COVERAGE (20 Dec): when the index found nothing usable, fall back to the book's own
-         lesson map — a lesson whose title matches the question points at the page that teaches
-         it. Uses the existing lessons_all key, so no new KV data is needed. The same gates
-         (relevant + not an exercise page + not garbled) still decide whether it is quoted. */
-      if (!lesson) {
-        try {
-          var lz = await lessonsAuto(env, bookId);
-          var qw = norm(q).split(/\s+/).filter(function (w) { return w.length > 3; });
-          var hit = null;
-          for (var li = 0; li < (lz || []).length; li++) {
-            var nt = norm(lz[li].title);
-            for (var wi = 0; wi < qw.length; wi++) { if (nt.indexOf(qw[wi]) >= 0) { hit = lz[li]; break; } }
-            if (hit) break;
-          }
-          if (hit && hit.from) {
-            var k3 = bookId + ":" + hit.from;
-            if (!texts[k3]) {
-              var ltx3 = await pagesText(env, [{ book: bookId, p: hit.from }]);
-              if (ltx3[k3]) texts[k3] = ltx3[k3];
-            }
-            if (texts[k3] && !picked.some(function (h) { return h.p === hit.from && h.book === bookId; })) {
-              picked.push({ book: bookId, p: hit.from, s: 0, cov: 0, t: texts[k3] });
-            }
-          }
-        } catch (e) { }
-      }
+      /* lesson-map coverage fallback removed 2026-12-20: deployed, moved the measure by 0. */
       var ex = extractive(q, picked, texts, lesson);
       var top0 = picked[0];
       /* NEVER present OCR noise as an answer: a page fragment must read like a quote and pass a
