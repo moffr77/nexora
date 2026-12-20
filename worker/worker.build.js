@@ -1173,7 +1173,7 @@ async function handleChat(env, body) {
           var c = cands[ci]; if (!c) continue;
           var tc = c.t || (texts || {})[c.book + ":" + c.p] || "";
           if (!tc) { try { var ftc = await pagesText(env, [c]); tc = ftc[c.book + ":" + c.p] || ""; } catch (e) {} }
-          if (tc && readable(String(tc)) && !isExercise(tc)) { t0 = tc; pg0 = c; break; }
+          if (tc && readable(String(tc)) && !isExercise(tc) && relevantTo(q, tc)) { t0 = tc; pg0 = c; break; }
           if (tc && !t0) { t0 = tc; pg0 = c; }
         }
         if (!readable(String(t0))) {
