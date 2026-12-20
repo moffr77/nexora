@@ -1160,8 +1160,22 @@ async function handleChat(env, body) {
       } else if (top0) {
         /* the top page's text may not be in hand yet (picked hits carry ids, not text). Fetch it
            ONCE here, only on this path, so the fast path keeps its latency. */
-        var t0 = top0.t || (texts || {})[top0.book + ":" + top0.p] || "";
-        if (!t0) { try { var ft0 = await pagesText(env, [top0]); t0 = ft0[top0.book + ":" + top0.p] || ""; } catch (e) {} }
+        /* prefer an explanatory page over an exercise page: quoting «اختر الإجابة» or a true/false
+           list as "the closest paragraph" reads like an answer and teaches nothing. */
+        var isExercise = function (t) {
+          var s2 = String(t || "");
+          var marks = (s2.match(/\(\s*\)|اختر|ضع علامة|صح أم خطأ|أكمل|صل بين|تقييم|تمارين|هل تتفق/g) || []).length;
+          return marks >= 3;
+        };
+        var cands = [top0].concat((picked || []).slice(1, 3));
+        var t0 = "", pg0 = top0;
+        for (var ci = 0; ci < cands.length; ci++) {
+          var c = cands[ci]; if (!c) continue;
+          var tc = c.t || (texts || {})[c.book + ":" + c.p] || "";
+          if (!tc) { try { var ftc = await pagesText(env, [c]); tc = ftc[c.book + ":" + c.p] || ""; } catch (e) {} }
+          if (tc && readable(String(tc)) && !isExercise(tc)) { t0 = tc; pg0 = c; break; }
+          if (tc && !t0) { t0 = tc; pg0 = c; }
+        }
         if (!readable(String(t0))) {
           answer = (LAST_PROVIDER
             ? "مش هقدر أشرح قبل ما أتأكد إن كلامي موجود في الصفحة نفسها، ومش لاقي في الصفحات اللي عندي فقرة واضحة أعرضها عليك. جرّب تسأل بطريقة تانية."
@@ -1171,9 +1185,9 @@ async function handleChat(env, body) {
            with its page number. No AI call, so it is as fast as the extractive path. */
         var raw0 = String(t0).replace(/\s+/g, " ").trim();
         var cut0 = raw0.slice(0, 420).replace(/\s+\S*$/, "");
-        EXCERPT = { text: cut0, book: top0.book, title: titleOf(top0.book), page: top0.p };
+        EXCERPT = { text: cut0, book: pg0.book, title: titleOf(pg0.book), page: pg0.p };
         answer = "مش هقدر أشرح بأسلوبي دلوقتي، لكن دي أقرب فقرة من الكتاب لسؤالك:\n\n"
-          + "> «" + titleOf(top0.book) + "» — ص " + top0.p + ":\n> " + cut0 + "\n\n"
+          + "> «" + titleOf(pg0.book) + "» — ص " + pg0.p + ":\n> " + cut0 + "\n\n"
           + "لو مش ده اللي تقصده، قولّي اسم الدرس وأنا أشرحه من صفحاته.";
         }
       } else {
