@@ -597,8 +597,11 @@ async function askAI(env, sys, user) {
   function left() { return DEADLINE - (Date.now() - t0); }
   var msgs = [{ role: "system", content: sys }, { role: "user", content: user }];
   /* Workers AI first only while it still has quota; a 900ms cap keeps it from eating the budget */
-  if (env.AI && left() > 900) {
-    var out = await withTimeout(env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: msgs, max_tokens: 420, temperature: 0.2 }).catch(function () { return null; }), 900, null);
+  /* 900ms was measured against a provider that was out of quota, so Workers AI never finished
+     a real answer and every question fell through to Groq/Gemini — both exhausted. A real
+     generation needs seconds, not under one. */
+  if (env.AI && left() > 1000) {
+    var out = await withTimeout(env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: msgs, max_tokens: 420, temperature: 0.2 }).catch(function () { return null; }), 8000, null);
     var txt = (out && (out.response || out.result || out.text)) || "";
     if (txt) { LAST_PROVIDER = "workers-ai"; return txt; }
   }
@@ -688,7 +691,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans20:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans24:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -893,7 +896,9 @@ async function handleChat(env, body) {
     own = res.hits.filter(function (h) { return h.book === SIB0; });
   }
   if (own.length && own[0].cov > 0) {
-    var others = res.hits.filter(function (h) { return h.book !== bookId; }).slice(0, 2);
+    /* RETRIEVAL IS SCOPED TO THE OPEN BOOK: no page from another book may enter the
+       candidate list unless it is the Arabic edition of this same book (AR_SIB). */
+    var others = SIB0 ? res.hits.filter(function (h) { return h.book === SIB0; }).slice(0, 2) : [];
     res.hits = own.concat(others).slice(0, 8);
     res.coverage = own[0].cov;
     res.score = own[0].s;
@@ -907,7 +912,8 @@ async function handleChat(env, body) {
   if (bookId && !SIB0 && (!ownHits.length || ownHits[0].cov === 0)) refused = true;
   var AR_ASK = AR_ASK0;
   var SIB_ONLY = !!(AR_ASK && AR_SIB[bookId]);
-  var picked = res.hits.slice(0, 8);
+  var picked = bookId ? res.hits.filter(function (h) { return h.book === bookId || (SIB0 && h.book === SIB0); }).slice(0, 8) : res.hits.slice(0, 8);
+  if (bookId && !picked.length) picked = res.hits.filter(function (h) { return h.book === bookId; }).slice(0, 8);
   var TRACE = [];
   function snap(tag) { if (!body.dbg) return; TRACE.push(tag + ': ' + picked.slice(0, 4).map(function (h) { return h.book.slice(0, 10) + '/' + h.p + '=' + Math.round((h.s || 0) * 10) / 10 + '~' + (h.cov === undefined ? '?' : Math.round(h.cov * 100) / 100); }).join(' ')); }
   var texts = await pagesText(env, picked);
@@ -1134,7 +1140,7 @@ async function handleChat(env, body) {
     return t ? "[كتاب: " + titleOf(h.book) + " — صفحة " + h.p + "]\n" + t : "";
   }).filter(Boolean).join("\n\n---\n\n");
   var answer, EXCERPT = null, DBG_RAW = null, DBG_QC = null, NEGDROPPED = false;
-  var NEGCLAIM = /(مش موجود|مش موجوده|غير موجود|مش لاقي|مش متغطي|مش موجود في الصفحات|لا يوجد في الصفحات)/;
+  var NEGCLAIM = /(مش موجود|مش موجوده|غير موجود|مش لاقي|مش متغطي|مش موجود في الصفحات|لا يوجد في الصفحات|لم تظهر|لا تظهر|لم يذكر|لا توجد معلومات|لم يتضمن|لم ترد)/;
   if ((refused && !ctx) || !ctx || isTocAsk(q)) {
     /* TOC-ROUTE: an explicit index question is answered with the index even when pages were found */
     var hint = await bookHint(env, bookId, q, picked, texts);
@@ -1315,12 +1321,19 @@ async function handleChat(env, body) {
   if (!refused && answer && picked && picked.length) {
     try {
       var _qt2 = tokens(q).filter(function (t) { return t.length > 4; }).sort(function (a, b) { return b.length - a.length; })[0];
-      var _pg = (EXCERPT && EXCERPT.page) ? { book: EXCERPT.book, p: EXCERPT.page } : picked[0];
+      /* the page must belong to the book the student OPENED: a religion question must never be
+         answered from the other religion's book (20 Dec: «الصلاة» answered from التربية الدينية المسيحية). */
+      var _same = picked.filter(function (h) { return !bookId || h.book === bookId; });
+      var _pg = (EXCERPT && EXCERPT.page && (!bookId || EXCERPT.book === bookId)) ? { book: EXCERPT.book, p: EXCERPT.page } : (_same[0] || picked[0]);
       if (_qt2 && _pg && _pg.p) {
         var _k = _pg.book + ":" + _pg.p;
         var _tx = (texts && texts[_k]) || "";
         if (!_tx) { try { var _f = await pagesText(env, [_pg]); _tx = _f[_k] || ""; } catch (e) {} }
-        if (_tx && !pageHasTerm(_tx, _qt2)) {
+        if (_pg && bookId && _pg.book !== bookId) {
+        answer = "الإجابة اللي عندي جاية من كتاب تاني مش الكتاب اللي فاتحه، ومش هعرضها عليك. جرّب تسأل باسم الدرس في الكتاب ده.";
+        refused = true;
+        EXCERPT = null;
+      } else if (_tx && !pageHasTerm(_tx, _qt2)) {
           answer = "مش لاقي كلمة «" + _qt2 + "» في الصفحة اللي بتتكلم عن الموضوع، ومش هجاوب من غير ما ألاقيها. جرّب تسأل باسم الدرس.";
           refused = true;
         }
