@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans9:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans10:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -711,34 +711,18 @@ async function pendingAdd(env, body, why) {
 }
 
 
-/* ANCHOR (20 Dec): the page number is decided by CODE, never by the model.
-   Strip any «ص N» the model wrote, score the answer's terms against the pages that were
-   actually supplied, and require >=2 hits. No page passes -> refuse. */
-function anchorTerms(t) {
-  var stop = { "في":1,"من":1,"على":1,"عن":1,"الى":1,"مع":1,"هو":1,"هي":1,"ده":1,"دي":1,"ان":1,"التي":1,"الذي":1,"هذا":1,"هذه":1,"ما":1,"لا":1,"او":1,"كل":1,"مثل":1,"حيث":1,"بين":1,"بعد":1,"قبل":1,"عند":1,"لكن":1,"حتى":1,"قد":1,"كان":1,"كانت":1,"يمكن":1,"يتم":1,"تم":1,"اي":1,"ايه":1 };
-  return norm(t).split(/\s+/).filter(function (w) { return w.length > 3 && !stop[w]; });
-}
-async function groundAnswer(env, answer, picked, texts, q) {
-  if (!answer) return { answer: answer, page: null, ok: false };
-  var clean = String(answer).replace(/\(?\s*ص\s*[0-9٠-٩]{1,4}\s*\)?/g, " ")
-    .replace(/\s*[·•]\s*(?=[·•]|$)/g, " ").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-  var at = anchorTerms(clean);
-  if (!at.length) return { answer: clean, page: null, ok: false };
-  var cands = (picked || []).slice(0, 4);
-  var best = { hits: 0, page: null, book: null, title: null };
-  for (var i = 0; i < cands.length; i++) {
-    var c = cands[i]; if (!c || !c.p) continue;
-    var k = c.book + ":" + c.p;
-    var tx = (texts && texts[k]) || c.t || "";
-    if (!tx) { try { var f = await pagesText(env, [c]); tx = f[k] || ""; } catch (e) {} }
-    if (!tx) continue;
-    var nt = " " + norm(tx) + " ";
-    var hits = 0, seen = {};
-    for (var j = 0; j < at.length; j++) { if (seen[at[j]]) continue; seen[at[j]] = 1; if (nt.indexOf(" " + at[j]) >= 0) hits++; }
-    if (hits > best.hits) best = { hits: hits, page: c.p, book: c.book, title: titleOf(c.book) };
+/* PRECHECK (20 Dec): if the question's most specific word does not occur anywhere in the book,
+   the book cannot answer it — and a model asked anyway will answer from its own memory
+   («الاحتباس الحراري» in a science book that never uses the word). Refuse before any call. */
+function termInBook(ixs, bookId, term) {
+  for (var i = 0; i < (ixs || []).length; i++) {
+    var ix = ixs[i]; if (!ix || !ix.post) continue;
+    var bi = (ix.books || []).indexOf(bookId); if (bi < 0) continue;
+    var post = ix.post[term]; if (!post) continue;
+    var ids = String(post).split(",");
+    for (var j = 0; j < ids.length; j++) { if (parseInt(ids[j].split(":")[0], 10) === bi) return true; }
   }
-  if (best.hits < 2) return { answer: clean, page: null, ok: false };
-  return { answer: clean, page: best.page, book: best.book, title: best.title, ok: true };
+  return false;
 }
 
 async function handleChat(env, body) {
@@ -809,6 +793,18 @@ async function handleChat(env, body) {
   }
   var ixs = (await Promise.all(want.map(function (gr) { return getIdx(env, fam, gr); }))).filter(Boolean);
   var res = scoreIdx(ixs, RQ, bookId);
+  /* the most specific word of the question must exist in the book, or we refuse up front. */
+  try {
+    var _known = (ixs || []).some(function (ix) { return ix && (ix.books || []).indexOf(bookId) >= 0; });
+    var _qt = tokens(q).filter(function (t) { return t.length > 4; });
+    var _long = _qt.slice().sort(function (a, b) { return b.length - a.length; })[0];
+    if (_known && _long && !termInBook(ixs, bookId, _long)) {
+      var _msg = "مش لاقي كلمة «" + _long + "» في الكتاب ده، ومش هجاوب من غير ما ألاقيها فيه. جرّب تسأل باسم الدرس، أو افتح الكتاب اللي فيه الموضوع.";
+      try { await cachePut(env, cacheKey(body), { answer: _msg, refused: true, via: "precheck", coverage: 0, source: [], lesson: null }); } catch (e) {}
+      return json({ answer: _msg, refused: true, coverage: 0, source: [], lesson: null, via: "precheck", ms: { total: Date.now() - t0 } });
+    }
+  } catch (e) {}
+
   if (!strict && res.coverage < 0.75) {
     var rest = GRADE_ORDER.filter(function (gr) { return want.indexOf(gr) < 0; }).slice(0, 6);
     var more = (await Promise.all(rest.map(function (gr) { return getIdx(env, fam, gr); }))).filter(Boolean);
@@ -1119,7 +1115,7 @@ async function handleChat(env, body) {
     var histTxt = HIST.length ? "المحادثة اللي فاتت:\n" + HIST.map(function (m) { return (m.role === 'user' ? "الطالب: " : "أنا: ") + String(m.content).slice(0, 400); }).join("\n") + "\n\n" : "";
     var allowedPages = picked.slice(0, 3).map(function (h) { return h.p; });
     /* the passage is the default answer; prose costs a model call, so it is asked for */
-    var WANT_EXPLAIN = body.explain === true;
+    var WANT_EXPLAIN = body.explain !== false;   /* on by default: the app sends false and the quote-only path misled students */
     LAST_PROVIDER = ""; LAST_GROUNDED = false; LAST_QUOTE = "";   /* per-request, not per-isolate */
     answer = WANT_EXPLAIN ? await askAI(env, SYS, "المقتطفات من كتب الوزارة الرسمية:\n\n" + ctx + "\n\n---\n\n" + histTxt + "سؤال الطالب: " + q) : "";
     var qc = answer ? splitQuote(answer, ctx, q) : { ok: false };
@@ -1139,10 +1135,7 @@ async function handleChat(env, body) {
        one that was never checked against his book. Drop the prose and let the passage speak. */
     if (answer && NEGCLAIM.test(answer) && answer.length > 200) { answer = ""; NEGDROPPED = true; }
     if (answer) { var BC = badBookCite(answer, picked, bookId); if (BC) { answer = ""; NEGDROPPED = true; DBG_QC = { ok: false, why: "book-cite:" + BC }; } }
-    /* GENERATION FIRST (20 Dec): the model's answer is kept even without a verbatim quote.
-       It survives only if the CODE can anchor it to one of the supplied pages (see groundAnswer
-       below); otherwise it is replaced by a refusal. The old rule threw the answer away and
-       fell back to quoting a passage, which is what misled students. */
+    if (answer && !qc.ok) { answer = ""; }        /* could not quote its source: do not explain */
     else if (answer) { answer = qc.body; }
     answer = stripBadCites(answer, allowedPages);
     if (!answer) {
@@ -1264,18 +1257,6 @@ async function handleChat(env, body) {
       answer = answer + "\n\n(المصدر: " + srcLine + ")";
     }
   }
-  /* every path: the page shown must be one the code could anchor the answer to. */
-  if (!refused && answer && !/^(مش لاقي|مش هقدر|الكتاب اللي فاتحه)/.test(answer)) {
-    var ga = await groundAnswer(env, answer, picked, texts, q);
-    if (ga.ok) {
-      answer = ga.answer + "\n\n> «" + ga.title + "» — ص " + ga.page;
-      ANCHORED = { page: ga.page, hits: ga.hits };
-    } else {
-      answer = "مش هقدر أشرح دلوقتي وأنا متأكد إن الكلام ده في صفحة من كتابك. جرّب تسأل بطريقة تانية أو افتح الدرس من «المذاكرة».";
-      refused = true;
-      ANCHORED = null;
-    }
-  }
   if (!refused && LAST_PROVIDER && answer) {
     await cachePut(env, ck, { answer: answer, via: LAST_PROVIDER, coverage: res.coverage, source: picked.slice(0, 3).map(function (h) { return { book: h.book, title: titleOf(h.book), page: h.p }; }), lesson: lesson ? { title: cleanLesson(lesson.title), from: lesson.from, to: lesson.to } : null });
   }
@@ -1312,7 +1293,6 @@ async function handleChat(env, body) {
 /* PAGE CLASS: a page classified offline as تمارين/فهرس/مراجعة is not an answer to a topic
    question. Stored once as xpageclass = {book:{page:class}} so no regex runs per request. */
 var PAGECLASS = null;
-var ANCHORED = null;
 async function pageClassOf(env, book, page) {
   try {
     if (PAGECLASS === null) { var raw = await env.NEXORA_KV.get("xpageclass"); PAGECLASS = raw ? JSON.parse(raw) : {}; }
