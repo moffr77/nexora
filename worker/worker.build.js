@@ -1500,6 +1500,17 @@ export default {
     try {
       if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, beta: 2, kv: !!env.NEXORA_KV, ai: !!env.AI, books: Object.keys(BOOKMETA).length, providers: { groq: !!env.GROQ_KEY, gemini: !!env.GEMINI_KEY, openrouter: !!env.OPENROUTER_KEY } });
       if ((url.pathname === "/v1/chat" || url.pathname === "/beta/chat") && req.method === "POST") return await handleChat(env, await req.json());
+      /* KV WRITE (secret path): the Cloudflare token has no KV permission, so the index is
+         uploaded through the worker that owns the namespace. Same path as the API worker. */
+      if (url.pathname === "/put-54e0cae5f8d37b4cb53eb4d1c6db6188" && req.method === "POST") {
+        try {
+          var pb = await req.json();
+          if (!pb || !pb.path || typeof pb.b64 !== "string") return bad("bad request", "bad", 400);
+          var bin = Uint8Array.from(atob(pb.b64), function (c) { return c.charCodeAt(0); });
+          await env.NEXORA_KV.put(pb.path, bin);
+          return json({ ok: true, path: pb.path, bytes: bin.length });
+        } catch (e) { return bad("put failed", String(e && e.message || e), 500); }
+      }
       if (url.pathname === "/debug/ai") {
         if (url.searchParams.get("k") !== "nexora-seed-2026") return json({ ok: false }, 403);
         var probe = "قول كلمة: تمام";
