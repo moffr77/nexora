@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans15:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans16:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -1302,19 +1302,38 @@ async function handleChat(env, body) {
       answer = answer + "\n\n(المصدر: " + srcLine + ")";
     }
   }
-  /* the cited page must carry the question's main word */
+  /* PAGE BY CODE (20 Dec): the page shown is the one whose text best matches the ANSWER,
+     not the first candidate and not the number the model wrote. Requires >=2 of the answer's
+     own content words on that page, and the question's main word on it too. No page qualifies
+     -> refuse. */
   if (!refused && answer && picked && picked.length) {
     try {
-      var _qt2 = tokens(q).filter(function (t) { return t.length > 4; }).sort(function (a, b) { return b.length - a.length; })[0];
-      var _pg = (EXCERPT && EXCERPT.page) ? { book: EXCERPT.book, p: EXCERPT.page } : picked[0];
-      if (_qt2 && _pg && _pg.p) {
-        var _k = _pg.book + ":" + _pg.p;
-        var _tx = (texts && texts[_k]) || "";
-        if (!_tx) { try { var _f = await pagesText(env, [_pg]); _tx = _f[_k] || ""; } catch (e) {} }
-        if (_tx && !pageHasTerm(_tx, _qt2)) {
-          answer = "مش لاقي كلمة «" + _qt2 + "» في الصفحة اللي بتتكلم عن الموضوع، ومش هجاوب من غير ما ألاقيها. جرّب تسأل باسم الدرس.";
-          refused = true;
+      var _clean = String(answer).replace(/\(?\s*ص\s*[0-9٠-٩]{1,4}\s*\)?/g, " ").replace(/[ \t]{2,}/g, " ").trim();
+      var _at = tokens(_clean);
+      var _qmain = tokens(q).filter(function (t) { return t.length > 4; });
+      var _best = { hits: 0, p: null, book: null, text: "" };
+      var _cands = picked.slice(0, 4);
+      for (var _ci = 0; _ci < _cands.length; _ci++) {
+        var _c = _cands[_ci]; if (!_c || !_c.p) continue;
+        var _k2 = _c.book + ":" + _c.p;
+        var _t2 = (texts && texts[_k2]) || _c.t || "";
+        if (!_t2) { try { var _ff = await pagesText(env, [_c]); _t2 = _ff[_k2] || ""; } catch (e) {} }
+        if (!_t2) continue;
+        var _nt2 = norm(_t2), _hits = 0, _seen2 = {};
+        for (var _ai = 0; _ai < _at.length; _ai++) {
+          var _w = _at[_ai]; if (_seen2[_w] || _w.length < 4) continue; _seen2[_w] = 1;
+          if (_nt2.indexOf(_w) >= 0) _hits++;
         }
+        if (_hits > _best.hits) _best = { hits: _hits, p: _c.p, book: _c.book, text: _t2 };
+      }
+      var _qok = _qmain.some(function (w) { return pageHasTerm(_best.text, w); });
+      if (_best.hits >= 2 && _qok) {
+        answer = _clean + "\n\n> «" + titleOf(_best.book) + "» — ص " + _best.p;
+        EXCERPT = { text: _clean.slice(0, 420), book: _best.book, title: titleOf(_best.book), page: _best.p };
+      } else {
+        answer = "مش لاقي صفحة في الكتاب فيها كلام إجابتي وكلمة سؤالي مع بعض، ومش هجاوب من غيرها. جرّب تسأل باسم الدرس.";
+        refused = true;
+        EXCERPT = null;
       }
     } catch (e) {}
   }
