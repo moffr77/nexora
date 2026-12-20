@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans14:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans15:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -841,9 +841,10 @@ async function handleChat(env, body) {
      cannot be about that topic — refuse before any model call. Weak coverage only. */
   try {
     var _known2 = (ixs || []).some(function (ix) { return ix && (ix.books || []).indexOf(bookId) >= 0; });
-    var _q2 = tokens(q).filter(function (t) { return t.length > 4; }).sort(function (a, b) { return b.length - a.length; })[0];
-    if (_known2 && _q2 && res.coverage < 0.6 && !bookHasStem(ixs, bookId, _q2)) {
-      var _m2 = "مش لاقي «" + _q2 + "» ولا أي كلمة من نفس أصلها في الكتاب ده، ومش هجاوب من غير ما ألاقيها. جرّب تسأل باسم الدرس.";
+    var _qw = tokens(q).filter(function (t) { return t.length > 4; });
+    var _any = _qw.some(function (w) { return bookHasStem(ixs, bookId, w); });
+    if (_known2 && _qw.length && res.coverage < 0.6 && !_any) {
+      var _m2 = "مش لاقي «" + _qw[0] + "» ولا أي كلمة من نفس أصلها في الكتاب ده، ومش هجاوب من غير ما ألاقيها. جرّب تسأل باسم الدرس.";
       try { await cachePut(env, cacheKey(body), { answer: _m2, refused: true, via: "precheck", coverage: 0, source: [], lesson: null }); } catch (e) {}
       return json({ answer: _m2, refused: true, coverage: 0, source: [], lesson: null, via: "precheck", ms: { total: Date.now() - t0 } });
     }
