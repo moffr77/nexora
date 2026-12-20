@@ -1154,6 +1154,15 @@ async function handleChat(env, body) {
           : "مش هقدر أشرح دلوقتي. دي **فقرة من الكتاب نفسه** زي ما هي:\n\n")
           + "> «" + titleOf(top0.book) + "» — ص " + top0.p + ":\n> " + exBody + "\n\n"
           + "جرّب تسأل تاني بعد شوية وهشرحلك بأسلوبي، أو افتح الدرس من «المذاكرة».";
+      } else if (top0 && readable(String(top0.t || (texts || {})[top0.book + ":" + top0.p] || ""))) {
+        /* NEVER a dead end when a page was found: the student gets the book's own paragraph
+           with its page number. No AI call, so it is as fast as the extractive path. */
+        var raw0 = String(top0.t || (texts || {})[top0.book + ":" + top0.p] || "").replace(/\s+/g, " ").trim();
+        var cut0 = raw0.slice(0, 420).replace(/\s+\S*$/, "");
+        EXCERPT = { text: cut0, book: top0.book, title: titleOf(top0.book), page: top0.p };
+        answer = "مش هقدر أشرح بأسلوبي دلوقتي، لكن دي أقرب فقرة من الكتاب لسؤالك:\n\n"
+          + "> «" + titleOf(top0.book) + "» — ص " + top0.p + ":\n> " + cut0 + "\n\n"
+          + "لو مش ده اللي تقصده، قولّي اسم الدرس وأنا أشرحه من صفحاته.";
       } else {
         answer = (LAST_PROVIDER
           ? "مش هقدر أشرح قبل ما أتأكد إن كلامي موجود في الصفحة نفسها، ومش لاقي في الصفحات اللي عندي فقرة واضحة أعرضها عليك. جرّب تسأل بطريقة تانية."
