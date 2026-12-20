@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans3:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans4:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -1193,10 +1193,19 @@ async function handleChat(env, body) {
            with its page number. No AI call, so it is as fast as the extractive path. */
         var raw0 = String(t0).replace(/\s+/g, " ").trim();
         var cut0 = raw0.slice(0, 420).replace(/\s+\S*$/, "");
+        /* The excerpt itself must pass the garble check, not just the page it came from:
+           a clean page can OPEN with a broken, fully-vowelled stretch (Islamic prep2 p2). */
+        if (garbled(cut0)) {
+          answer = (LAST_PROVIDER
+            ? "مش هقدر أشرح قبل ما أتأكد إن كلامي موجود في الصفحة نفسها، والصفحة اللي لقيتها مش واضحة أقراها لك."
+            : "مش هقدر أشرح دلوقتي، والصفحة اللي لقيتها مش واضحة أقراها لك. جرّب تسأل بطريقة تانية.");
+          EXCERPT = null;
+        } else {
         EXCERPT = { text: cut0, book: pg0.book, title: titleOf(pg0.book), page: pg0.p };
         answer = "مش هقدر أشرح بأسلوبي دلوقتي، لكن دي أقرب فقرة من الكتاب لسؤالك:\n\n"
           + "> «" + titleOf(pg0.book) + "» — ص " + pg0.p + ":\n> " + cut0 + "\n\n"
           + "لو مش ده اللي تقصده، قولّي اسم الدرس وأنا أشرحه من صفحاته.";
+        }
         }
       } else {
         answer = (LAST_PROVIDER
