@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans4:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans5:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -1327,8 +1327,11 @@ async function bookHint(env, bookId, q, picked, texts) {
     if (!ex) {
       var first = cand[0];
       var body = String(first.t).replace(/\s+/g, " ").slice(0, 400).replace(/\s+\S*$/, "") + "…";
+      /* a broken extraction is never shown to a student, on this path either. */
+      if (garbled(body)) return null;
       ex = "أقرب جزء في «" + title + "» لسؤالك (ص " + first.p + "):\n" + body + "\n\n(المصدر: " + title + " ص " + first.p + ")\n\nلو مش ده اللي تقصده، قولّي اسم الدرس وأنا أشرحه من صفحاته.";
     } else {
+      if (garbled(ex)) return null;
       ex = "أقرب حاجة في الكتاب لسؤالك:\n" + ex;
     }
     return { text: ex, picked: cand.slice(0, 3) };
