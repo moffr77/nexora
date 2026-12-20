@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans10:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans11:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -798,7 +798,13 @@ async function handleChat(env, body) {
     var _known = (ixs || []).some(function (ix) { return ix && (ix.books || []).indexOf(bookId) >= 0; });
     var _qt = tokens(q).filter(function (t) { return t.length > 4; });
     var _long = _qt.slice().sort(function (a, b) { return b.length - a.length; })[0];
-    if (_known && _long && !termInBook(ixs, bookId, _long)) {
+    /* «والطرح» is «و» + «الطرح»: try the word as written, then without the conjunction,
+       then without the article. A prefix is not a different word. */
+    var _vars = [_long];
+    if (_long && /^[وف]/.test(_long)) _vars.push(_long.slice(1));
+    if (_long && /^[وف]?ال/.test(_long)) _vars.push(_long.replace(/^[وف]?ال/, ""));
+    var _seen = _vars.some(function (v) { return v && termInBook(ixs, bookId, v); });
+    if (_known && _long && !_seen) {
       var _msg = "مش لاقي كلمة «" + _long + "» في الكتاب ده، ومش هجاوب من غير ما ألاقيها فيه. جرّب تسأل باسم الدرس، أو افتح الكتاب اللي فيه الموضوع.";
       try { await cachePut(env, cacheKey(body), { answer: _msg, refused: true, via: "precheck", coverage: 0, source: [], lesson: null }); } catch (e) {}
       return json({ answer: _msg, refused: true, coverage: 0, source: [], lesson: null, via: "precheck", ms: { total: Date.now() - t0 } });
