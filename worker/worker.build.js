@@ -21,7 +21,7 @@ function norm(s) {
     .toLowerCase().trim();
 }
 var STOP = { "في": 1, "لخصلي":1,"لخص":1,"لخصه":1,"تلخيص":1,"ملخص":1,"ملخصلي":1,"اعمل":1,"اعملي":1,"اعمللي":1,"امتحن":1,"امتحني":1,"امتحنّي":1,"اختبر":1,"اختبرني":1,"حل":1,"حللي":1,"اسئله":1,"أسئلة":1,"اسئلة":1,"سؤال":1,"سوال":1,"قوليلي":1,"قوللي":1,"عاوز":1,"ممكن":1,"لو":1,"سمحت":1, "من": 1, "على": 1, "عن": 1, "الى": 1, "مع": 1, "هو": 1, "هي": 1, "ده": 1, "دي": 1, "دا": 1, "ايه": 1, "يعني": 1, "اشرح": 1, "اشرحلي": 1, "اشرحلى": 1, "وضح": 1, "فسر": 1, "قولي": 1, "عايز": 1, "ازاي": 1, "ليه": 1, "لماذا": 1, "ما": 1, "ماذا": 1, "هل": 1, "ثم": 1, "او": 1, "و": 1, "بين": 1, "الفرق": 1, "انواع": 1, "كل": 1, "the": 1, "a": 1, "an": 1, "of": 1, "to": 1, "in": 1, "is": 1, "are": 1, "what": 1, "how": 1, "why": 1, "and": 1, "explain": 1, "difference": 1, "between": 1, "كلمه":1,"كلمة":1,"بعد":1,"قبل":1,"جمله":1,"جملة":1,"زي":1,"زى":1,"مثل":1,"لو":1,"عايز":1,"عاوز":1,"اعرف":1,"أعرف":1,"قولى":1,"قوللي":1,"بتاع":1,"بتاعة":1,"حاجه":1,"حاجة":1,"يعنى":1,"يعني":1,"برضو":1,"كمان":1,"تاني":1,"تانى":1,"دلوقتي":1,"النهارده":1,"امتى":1,"إمتى":1,"فين":1,"مين":1,"كام":1,"قد":1,"ايه":1,"إيه":1,"اية":1,"آية":1,"وضح":1,"وضحلي":1,"فسر":1,"فسرلي":1,"اذكر":1,"عرف":1,"عرّف":1,"احسب":1,"احسبلي":1,"اوجد":1,"أوجد":1,"قارن":1,"اذكرلي":1,"بين":1,"الفرق":1,"فرق":1,"ممكن":1,"اقدر":1,"أقدر":1,"محتاج":1,"عندى":1,"عندي":1,"عندك":1,"لى":1,"لي":1,"لى":1,"بس":1,"كده":1,"كدا":1,"هو":1,"هى":1,"هم":1,"انت":1,"إنت":1,"انا":1,"أنا":1,"احنا":1,"إحنا":1,"ولا":1,"او":1,"أو":1,"و":1,"ف":1,"ب":1,"ل":1,"ال":1,"يا":1,"ياريت":1,"خلينا":1,"نبدا":1,"نبدأ":1,"قول":1,"قل":1,"شرح":1,"اشرحلي":1,"اشرحلى":1,"مش":1,"مفيش":1,"فيه":1,"فيها":1,"فيهم":1,"علشان":1,"عشان":1,"لأن":1,"لان":1,"لأنه":1,"لكن":1,"بس":1,"برضه":1,"طيب":1,"تمام":1,"ماشي":1,"please":1,"tell":1,"me":1,"can":1,"you":1,"do":1,"does":1,"did":1,"it":1,"its":1,"this":1,"that":1,"these":1,"those":1,"with":1,"from":1,"for":1,"about":1,"into":1,"than":1,"then":1,"there":1,"here":1,"not":1,"no":1,"yes":1,"be":1,"was":1,"were":1,"has":1,"have":1,"had":1,"will":1,"would":1,"should":1,"could":1,"may":1,"might":1,"must":1,"some":1,"any":1,"all":1,"each":1,"other":1,"more":1,"most":1,"such":1,"only":1,"also":1,"just":1,"very":1,};
-function tokens(s) { return norm(s).split(/\s+/).filter(function (t) { return t.length > 1 && !STOP[t]; }); }
+function tokens(s) { return norm(s).split(/\s+/).filter(function (t) { return t.length > 1 && !STOP[t]; }); } /* stemmer reverted 2026-12-20: query-only stemming broke the prebuilt index */
 
 var GLOSS = {
   "التاريخ": ["الاسرات", "القدماء", "حضاره", "الفراعنه"],
@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans3:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -696,12 +696,12 @@ async function cacheGet(env, k) {
     if (!raw) return null;
     var o = JSON.parse(raw);
     if (!o || !o.answer || !o.ts) return null;
-    if (Date.now() - o.ts > 30 * 864e5) return null;
+    if (Date.now() - o.ts > 7 * 864e5) return null;
     return o;
   } catch (e) { return null; }
 }
 async function cachePut(env, k, obj) {
-  try { await env.NEXORA_KV.put(k, JSON.stringify(Object.assign({ ts: Date.now() }, obj)), { expirationTtl: 30 * 86400 }); } catch (e) {}
+  try { await env.NEXORA_KV.put(k, JSON.stringify(Object.assign({ ts: Date.now() }, obj)), { expirationTtl: 7 * 86400 }); } catch (e) {}
 }
 async function pendingAdd(env, body, why) {
   try {
@@ -1149,7 +1149,7 @@ async function handleChat(env, body) {
         var noisy = (String(t).match(/[A-Za-z0-9<>|\/\\{}\[\]©*#@^_~]/g) || []).length;
         return ar / (String(t).replace(/\s/g, '').length || 1) > 0.72 && noisy < ar * 0.12;
       };
-      if (ex && top0 && readable(ex) && relevantTo(q, ex)) {
+      if (ex && top0 && readable(ex) && !garbled(ex) && relevantTo(q, ex) && !(await pageClassIsBad(env, top0.book, top0.p, q))) {
         var exBody = String(ex).trim();
         EXCERPT = { text: exBody, book: top0.book, title: titleOf(top0.book), page: top0.p };
         answer = (LAST_QUOTE === "" && LAST_GROUNDED === false && answer === "" && LAST_PROVIDER
@@ -1164,17 +1164,25 @@ async function handleChat(env, body) {
            list as "the closest paragraph" reads like an answer and teaches nothing. */
         var isExercise = function (t) {
           var s2 = String(t || "");
-          var marks = (s2.match(/\(\s*\)|اختر|ضع علامة|صح أم خطأ|أكمل|صل بين|تقييم|تمارين|هل تتفق/g) || []).length;
-          return marks >= 3;
+          var marks = (s2.match(/\(\s*\)|اختر|ضع علامة|صح أم خطأ|أكمل|صل بين|تقييم|تمارين|هل تتفق|استخرج|ما نوع|لماذا تكتب/g) || []).length;
+          var qs = (s2.match(/[؟?]/g) || []).length;
+          var numbered = (s2.match(/(^|\s)[0-9٠-٩]+\s*[-–)]/g) || []).length;
+          return marks >= 2 || qs >= 4 || numbered >= 3;
         };
         var cands = [top0].concat((picked || []).slice(1, 3));
         var t0 = "", pg0 = top0;
+        /* EVERY candidate must pass all three gates: readable+not garbled, relevant to the
+           question, and not an exercise/index/review page. A candidate that fails is SKIPPED,
+           not kept as a fallback — keeping it was quoting exercise pages to students
+           (2026-12-20: Science prim5 p28 تمارين, ICT Sec1 p48 صور/فارغة). If none passes,
+           the honest refusal below is the answer. */
         for (var ci = 0; ci < cands.length; ci++) {
           var c = cands[ci]; if (!c) continue;
           var tc = c.t || (texts || {})[c.book + ":" + c.p] || "";
           if (!tc) { try { var ftc = await pagesText(env, [c]); tc = ftc[c.book + ":" + c.p] || ""; } catch (e) {} }
-          if (tc && readable(String(tc)) && !isExercise(tc) && relevantTo(q, tc)) { t0 = tc; pg0 = c; break; }
-          if (tc && !t0) { t0 = tc; pg0 = c; }
+          if (!tc || !readable(String(tc)) || garbled(tc) || !relevantTo(q, tc)) continue;
+          if (await pageClassIsBad(env, c.book, c.p, q)) continue;
+          t0 = tc; pg0 = c; break;
         }
         if (!readable(String(t0))) {
           answer = (LAST_PROVIDER
@@ -1245,6 +1253,42 @@ async function handleChat(env, body) {
 
 
 /* Never answer «مش في المنهج» for a book that exists: offer its lessons or its opening pages. */
+/* PAGE CLASS: a page classified offline as تمارين/فهرس/مراجعة is not an answer to a topic
+   question. Stored once as xpageclass = {book:{page:class}} so no regex runs per request. */
+var PAGECLASS = null;
+async function pageClassOf(env, book, page) {
+  try {
+    if (PAGECLASS === null) { var raw = await env.NEXORA_KV.get("xpageclass"); PAGECLASS = raw ? JSON.parse(raw) : {}; }
+    var m = PAGECLASS[book];
+    return m ? (m[String(page)] || "") : "";
+  } catch (e) { return ""; }
+}
+async function pageClassIsBad(env, book, page, q) {
+  var c = await pageClassOf(env, book, page);
+  return (c === "تمارين" || c === "فهرس" || c === "مراجعة") && !isExerciseAsk(q);
+}
+function isExerciseAsk(q) {
+  var t = " " + norm(q).replace(/\s+/g, " ") + " ";
+  var W = ["تمرين", "تمارين", "اسئله", "أسئلة", "اختبر", "امتحان", "حل الاسئله", "حل الأسئلة", "نشاط"];
+  for (var i = 0; i < W.length; i++) if (t.indexOf(norm(W[i])) >= 0) return true;
+  return false;
+}
+/* GARBLED: text with a lot of characters that are neither Arabic letters nor normal punctuation
+   is a broken PDF extraction («اÚط ا ستقيم»). Never quote that to a student. */
+function garbled(t) {
+  var s2 = String(t || "");
+  if (!s2) return true;
+  var dia = (s2.match(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g) || []).length;
+  var ar = (s2.match(/[\u0621-\u064A\u0660-\u0669\u066A-\u066D]/g) || []).length;
+  /* heavy vowel marks = a broken extraction that kept every haraka (Islamic prep2 p2). */
+  if (ar > 40 && dia / (ar + 1) > 0.25) return true;
+  var ok = ar + (s2.match(/[\s\.,:;!?؟،«»\-()0-9٠-٩]/g) || []).length;
+  if ((ok / (s2.length || 1)) < 0.93) return true;
+  /* broken extraction splits words: «ا ستقيم», «اÚط». Clean Arabic prose stays under ~0.12. */
+  var ws = s2.split(/\s+/).filter(Boolean);
+  var shortW = ws.filter(function (w) { return w.length <= 2; }).length;
+  return (shortW / (ws.length || 1)) > 0.18;
+}
 async function bookHint(env, bookId, q, picked, texts) {
   try {
     if (!bookId) return null;
@@ -1538,15 +1582,7 @@ export default {
       if ((url.pathname === "/v1/chat" || url.pathname === "/beta/chat") && req.method === "POST") return await handleChat(env, await req.json());
       /* KV WRITE (secret path): the Cloudflare token has no KV permission, so the index is
          uploaded through the worker that owns the namespace. Same path as the API worker. */
-      if (url.pathname === "/put-54e0cae5f8d37b4cb53eb4d1c6db6188" && req.method === "POST") {
-        try {
-          var pb = await req.json();
-          if (!pb || !pb.path || typeof pb.b64 !== "string") return bad("bad request", "bad", 400);
-          var bin = Uint8Array.from(atob(pb.b64), function (c) { return c.charCodeAt(0); });
-          await env.NEXORA_KV.put(pb.path, bin);
-          return json({ ok: true, path: pb.path, bytes: bin.length });
-        } catch (e) { return bad("put failed", String(e && e.message || e), 500); }
-      }
+      /* KV write route removed 2026-12-20: open write path on production. */
       if (url.pathname === "/debug/ai") {
         if (url.searchParams.get("k") !== "nexora-seed-2026") return json({ ok: false }, 403);
         var probe = "قول كلمة: تمام";
@@ -1682,13 +1718,7 @@ export default {
         }
         return json({ ok: true, models: out2 });
       }
-      if (url.pathname === "/debug/kv") {
-        if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
-        var kk = (url.searchParams.get("keys") || "").split(",").filter(Boolean).slice(0, 60);
-        var fo = {};
-        for (var ki = 0; ki < kk.length; ki++) { var vv = await env.NEXORA_KV.get(kk[ki]); fo[kk[ki]] = vv ? vv.length : null; }
-        return json({ ok: true, found: fo });
-      }
+      /* /debug/kv removed 2026-12-20 (api copy) */
       if (url.pathname === "/debug/search") {
         if ((url.searchParams.get("k") || "") !== (env.SEED_TOKEN || "nexora-seed-2026")) return bad("forbidden", "forbidden", 403);
         var db = url.searchParams.get("book") || "", dq2 = url.searchParams.get("q") || "";
@@ -1738,11 +1768,7 @@ export default {
         var kk = db + ":" + dp;
         return json({ key: kk, found: !!got[kk], len: got[kk] ? got[kk].length : 0, head: got[kk] ? got[kk].slice(0, 160) : null });
       }
-      if (url.pathname === "/debug/kv") {
-        var k = url.searchParams.get("key") || "";
-        var v = await env.NEXORA_KV.get(k);
-        return json({ key: k, found: !!v, len: v ? v.length : 0, head: v ? v.slice(0, 120) : null });
-      }
+      /* /debug/kv removed 2026-12-20 */
       return bad("not found", "not_found", 404);
     } catch (e) {
       return json({ error: { message: String(e && e.message || e) } }, 500);
