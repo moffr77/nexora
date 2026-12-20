@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans12:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans14:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -721,6 +721,50 @@ function termInBook(ixs, bookId, term) {
     var post = ix.post[term]; if (!post) continue;
     var ids = String(post).split(",");
     for (var j = 0; j < ids.length; j++) { if (parseInt(ids[j].split(":")[0], 10) === bi) return true; }
+  }
+  return false;
+}
+
+
+/* The page we show must actually contain the question's main word. This is the check that
+   kills «الاحتباس الحراري» answered from a page that never uses the word. Variants are tried
+   because the corpus splits and inflects words: exact, without a conjunction/article, without
+   the last letter, and with all spaces removed. */
+function pageHasTerm(txt, term) {
+  if (!txt || !term) return false;
+  var T = norm(txt), S = T.replace(/\s+/g, "");
+  var cands = [term];
+  if (/^[وف]/.test(term)) cands.push(term.slice(1));
+  cands.push(term.replace(/^[وف]?ال/, ""));
+  cands.push(term.slice(0, -1));
+  for (var i = 0; i < cands.length; i++) {
+    var c = norm(cands[i]); if (!c || c.length < 4) continue;
+    if (T.indexOf(c) >= 0) return true;
+    if (S.indexOf(c.replace(/\s+/g, "")) >= 0) return true;
+  }
+  return false;
+}
+
+
+/* LIGHT ARABIC STEM (20 Dec): «الصلاة» / «الصلوات» / «الصل» must meet. Strip the conjunction
+   and the article, then compare the first 4 letters. Crude on purpose: it is a topic-existence
+   test, not a word test. */
+function stemKey(t) {
+  var w = norm(t).replace(/\s+/g, "");
+  w = w.replace(/^[وفبلك]/, "").replace(/^ال/, "");
+  return w.slice(0, 4);
+}
+function bookHasStem(ixs, bookId, term) {
+  var k = stemKey(term); if (k.length < 3) return false;
+  for (var i = 0; i < (ixs || []).length; i++) {
+    var ix = ixs[i]; if (!ix || !ix.post) continue;
+    var bi = (ix.books || []).indexOf(bookId); if (bi < 0) continue;
+    var keys = Object.keys(ix.post);
+    for (var j = 0; j < keys.length; j++) {
+      if (keys[j].indexOf(k) !== 0) continue;
+      var ids = String(ix.post[keys[j]]).split(",");
+      for (var m = 0; m < ids.length; m++) { if (parseInt(ids[m].split(":")[0], 10) === bi) return true; }
+    }
   }
   return false;
 }
@@ -793,23 +837,15 @@ async function handleChat(env, body) {
   }
   var ixs = (await Promise.all(want.map(function (gr) { return getIdx(env, fam, gr); }))).filter(Boolean);
   var res = scoreIdx(ixs, RQ, bookId);
-  /* the most specific word of the question must exist in the book, or we refuse up front. */
+  /* PRECHECK on the stem: if the book has no word sharing the question's first 4 letters, it
+     cannot be about that topic — refuse before any model call. Weak coverage only. */
   try {
-    var _known = (ixs || []).some(function (ix) { return ix && (ix.books || []).indexOf(bookId) >= 0; });
-    var _qt = tokens(q).filter(function (t) { return t.length > 4; });
-    var _long = _qt.slice().sort(function (a, b) { return b.length - a.length; })[0];
-    /* «والطرح» is «و» + «الطرح»: try the word as written, then without the conjunction,
-       then without the article. A prefix is not a different word. */
-    var _vars = [_long];
-    if (_long && /^[وف]/.test(_long)) _vars.push(_long.slice(1));
-    if (_long && /^[وف]?ال/.test(_long)) _vars.push(_long.replace(/^[وف]?ال/, ""));
-    var _seen = _vars.some(function (v) { return v && termInBook(ixs, bookId, v); });
-    /* Only refuse on a missing word when the search itself was weak: a term the scorer DID
-       match (coverage 1) must never be called missing just because the index stores a variant. */
-    if (_known && _long && !_seen && res.coverage < 0.6) {
-      var _msg = "مش لاقي كلمة «" + _long + "» في الكتاب ده، ومش هجاوب من غير ما ألاقيها فيه. جرّب تسأل باسم الدرس، أو افتح الكتاب اللي فيه الموضوع.";
-      try { await cachePut(env, cacheKey(body), { answer: _msg, refused: true, via: "precheck", coverage: 0, source: [], lesson: null }); } catch (e) {}
-      return json({ answer: _msg, refused: true, coverage: 0, source: [], lesson: null, via: "precheck", ms: { total: Date.now() - t0 } });
+    var _known2 = (ixs || []).some(function (ix) { return ix && (ix.books || []).indexOf(bookId) >= 0; });
+    var _q2 = tokens(q).filter(function (t) { return t.length > 4; }).sort(function (a, b) { return b.length - a.length; })[0];
+    if (_known2 && _q2 && res.coverage < 0.6 && !bookHasStem(ixs, bookId, _q2)) {
+      var _m2 = "مش لاقي «" + _q2 + "» ولا أي كلمة من نفس أصلها في الكتاب ده، ومش هجاوب من غير ما ألاقيها. جرّب تسأل باسم الدرس.";
+      try { await cachePut(env, cacheKey(body), { answer: _m2, refused: true, via: "precheck", coverage: 0, source: [], lesson: null }); } catch (e) {}
+      return json({ answer: _m2, refused: true, coverage: 0, source: [], lesson: null, via: "precheck", ms: { total: Date.now() - t0 } });
     }
   } catch (e) {}
 
@@ -1264,6 +1300,22 @@ async function handleChat(env, body) {
     } else if (srcLine && !lesson && !/ص\s*[0-9٠-٩]/.test(answer)) {
       answer = answer + "\n\n(المصدر: " + srcLine + ")";
     }
+  }
+  /* the cited page must carry the question's main word */
+  if (!refused && answer && picked && picked.length) {
+    try {
+      var _qt2 = tokens(q).filter(function (t) { return t.length > 4; }).sort(function (a, b) { return b.length - a.length; })[0];
+      var _pg = (EXCERPT && EXCERPT.page) ? { book: EXCERPT.book, p: EXCERPT.page } : picked[0];
+      if (_qt2 && _pg && _pg.p) {
+        var _k = _pg.book + ":" + _pg.p;
+        var _tx = (texts && texts[_k]) || "";
+        if (!_tx) { try { var _f = await pagesText(env, [_pg]); _tx = _f[_k] || ""; } catch (e) {} }
+        if (_tx && !pageHasTerm(_tx, _qt2)) {
+          answer = "مش لاقي كلمة «" + _qt2 + "» في الصفحة اللي بتتكلم عن الموضوع، ومش هجاوب من غير ما ألاقيها. جرّب تسأل باسم الدرس.";
+          refused = true;
+        }
+      }
+    } catch (e) {}
   }
   if (!refused && LAST_PROVIDER && answer) {
     await cachePut(env, ck, { answer: answer, via: LAST_PROVIDER, coverage: res.coverage, source: picked.slice(0, 3).map(function (h) { return { book: h.book, title: titleOf(h.book), page: h.p }; }), lesson: lesson ? { title: cleanLesson(lesson.title), from: lesson.from, to: lesson.to } : null });
