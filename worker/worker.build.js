@@ -67,7 +67,10 @@ var BOOKMETA = {"English_language_kg1_t1":["kg","english","اللغة الإنج
 /* «بالفرنساوي» / «بالانجليزي» name the language, not the subject: they must not dilute the
    match or push a good question under the coverage threshold */
 var LANGWORDS = /(بالفرنساوي|بالفرنسية|بالفرنساوى|بالانجليزي|بالإنجليزي|بالانجليزى|بالإنجليزى|بالعربي|بالعربية|بالايطالي|بالإيطالي|بالايطالية|بالألماني|بالالماني|بالاسباني|بالإسباني|بالصيني|بالانجليزيه|بالفرنسيه)\s*/g;
-function stripLangWords(q) { return String(q || '').replace(LANGWORDS, ' ').replace(/\s+/g, ' ').trim(); }
+/* ASKFRAME: the words a student wraps a question in are not content. «عايز أفهم كان وأخواتها»
+   must score like «كان وأخواتها», otherwise the framing word alone sinks the coverage. */
+var ASKFRAME = /(عايز\s+أفهم|عايز\s+افهم|عايز\s+أعرف|عايز\s+اعرف|ممكن\s+تشرحلي|ممكن\s+تشرحلى|تشرحلي|تشرحلى|اشرحلي|اشرح\s+لي|اشرح\s+لى|اشرح|قولي|قولى|عرفني|لو\s+سمحت|بليز|please|explain|tell\s+me|what\s+is)\s*/g;
+function stripLangWords(q) { return String(q || '').replace(LANGWORDS, ' ').replace(ASKFRAME, ' ').replace(/\s+/g, ' ').trim(); }
 
 /* the subject a book is about, from its id: «chemistry» for both Chemistry_FR_Sec3 and
    Chemistry_Arabic_Sec3, but «italiano» and «national» are different subjects even though
