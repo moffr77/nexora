@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans8:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans9:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -708,6 +708,37 @@ async function pendingAdd(env, body, why) {
     var k = "pending:" + djb2(String(body.bookId || "") + "|" + norm(body.q || ""));
     await env.NEXORA_KV.put(k, JSON.stringify({ bookId: body.bookId || "", q: body.q || "", mode: body.mode || "chat", why: why || "no-provider", ts: Date.now() }), { expirationTtl: 7 * 86400 });
   } catch (e) {}
+}
+
+
+/* ANCHOR (20 Dec): the page number is decided by CODE, never by the model.
+   Strip any «ص N» the model wrote, score the answer's terms against the pages that were
+   actually supplied, and require >=2 hits. No page passes -> refuse. */
+function anchorTerms(t) {
+  var stop = { "في":1,"من":1,"على":1,"عن":1,"الى":1,"مع":1,"هو":1,"هي":1,"ده":1,"دي":1,"ان":1,"التي":1,"الذي":1,"هذا":1,"هذه":1,"ما":1,"لا":1,"او":1,"كل":1,"مثل":1,"حيث":1,"بين":1,"بعد":1,"قبل":1,"عند":1,"لكن":1,"حتى":1,"قد":1,"كان":1,"كانت":1,"يمكن":1,"يتم":1,"تم":1,"اي":1,"ايه":1 };
+  return norm(t).split(/\s+/).filter(function (w) { return w.length > 3 && !stop[w]; });
+}
+async function groundAnswer(env, answer, picked, texts, q) {
+  if (!answer) return { answer: answer, page: null, ok: false };
+  var clean = String(answer).replace(/\(?\s*ص\s*[0-9٠-٩]{1,4}\s*\)?/g, " ")
+    .replace(/\s*[·•]\s*(?=[·•]|$)/g, " ").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  var at = anchorTerms(clean);
+  if (!at.length) return { answer: clean, page: null, ok: false };
+  var cands = (picked || []).slice(0, 4);
+  var best = { hits: 0, page: null, book: null, title: null };
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i]; if (!c || !c.p) continue;
+    var k = c.book + ":" + c.p;
+    var tx = (texts && texts[k]) || c.t || "";
+    if (!tx) { try { var f = await pagesText(env, [c]); tx = f[k] || ""; } catch (e) {} }
+    if (!tx) continue;
+    var nt = " " + norm(tx) + " ";
+    var hits = 0, seen = {};
+    for (var j = 0; j < at.length; j++) { if (seen[at[j]]) continue; seen[at[j]] = 1; if (nt.indexOf(" " + at[j]) >= 0) hits++; }
+    if (hits > best.hits) best = { hits: hits, page: c.p, book: c.book, title: titleOf(c.book) };
+  }
+  if (best.hits < 2) return { answer: clean, page: null, ok: false };
+  return { answer: clean, page: best.page, book: best.book, title: best.title, ok: true };
 }
 
 async function handleChat(env, body) {
@@ -1108,7 +1139,10 @@ async function handleChat(env, body) {
        one that was never checked against his book. Drop the prose and let the passage speak. */
     if (answer && NEGCLAIM.test(answer) && answer.length > 200) { answer = ""; NEGDROPPED = true; }
     if (answer) { var BC = badBookCite(answer, picked, bookId); if (BC) { answer = ""; NEGDROPPED = true; DBG_QC = { ok: false, why: "book-cite:" + BC }; } }
-    if (answer && !qc.ok) { answer = ""; }        /* could not quote its source: do not explain */
+    /* GENERATION FIRST (20 Dec): the model's answer is kept even without a verbatim quote.
+       It survives only if the CODE can anchor it to one of the supplied pages (see groundAnswer
+       below); otherwise it is replaced by a refusal. The old rule threw the answer away and
+       fell back to quoting a passage, which is what misled students. */
     else if (answer) { answer = qc.body; }
     answer = stripBadCites(answer, allowedPages);
     if (!answer) {
@@ -1230,6 +1264,18 @@ async function handleChat(env, body) {
       answer = answer + "\n\n(المصدر: " + srcLine + ")";
     }
   }
+  /* every path: the page shown must be one the code could anchor the answer to. */
+  if (!refused && answer && !/^(مش لاقي|مش هقدر|الكتاب اللي فاتحه)/.test(answer)) {
+    var ga = await groundAnswer(env, answer, picked, texts, q);
+    if (ga.ok) {
+      answer = ga.answer + "\n\n> «" + ga.title + "» — ص " + ga.page;
+      ANCHORED = { page: ga.page, hits: ga.hits };
+    } else {
+      answer = "مش هقدر أشرح دلوقتي وأنا متأكد إن الكلام ده في صفحة من كتابك. جرّب تسأل بطريقة تانية أو افتح الدرس من «المذاكرة».";
+      refused = true;
+      ANCHORED = null;
+    }
+  }
   if (!refused && LAST_PROVIDER && answer) {
     await cachePut(env, ck, { answer: answer, via: LAST_PROVIDER, coverage: res.coverage, source: picked.slice(0, 3).map(function (h) { return { book: h.book, title: titleOf(h.book), page: h.p }; }), lesson: lesson ? { title: cleanLesson(lesson.title), from: lesson.from, to: lesson.to } : null });
   }
@@ -1266,6 +1312,7 @@ async function handleChat(env, body) {
 /* PAGE CLASS: a page classified offline as تمارين/فهرس/مراجعة is not an answer to a topic
    question. Stored once as xpageclass = {book:{page:class}} so no regex runs per request. */
 var PAGECLASS = null;
+var ANCHORED = null;
 async function pageClassOf(env, book, page) {
   try {
     if (PAGECLASS === null) { var raw = await env.NEXORA_KV.get("xpageclass"); PAGECLASS = raw ? JSON.parse(raw) : {}; }
