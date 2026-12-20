@@ -688,7 +688,7 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 function cacheKey(body) {
-  return "ans11:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
+  return "ans12:" + djb2(String(body.bookId || "") + "|" + norm(body.q || "") + "|" + (body.mode || "chat") + "|" + (body.page || ""));
 }
 async function cacheGet(env, k) {
   try {
@@ -804,7 +804,9 @@ async function handleChat(env, body) {
     if (_long && /^[وف]/.test(_long)) _vars.push(_long.slice(1));
     if (_long && /^[وف]?ال/.test(_long)) _vars.push(_long.replace(/^[وف]?ال/, ""));
     var _seen = _vars.some(function (v) { return v && termInBook(ixs, bookId, v); });
-    if (_known && _long && !_seen) {
+    /* Only refuse on a missing word when the search itself was weak: a term the scorer DID
+       match (coverage 1) must never be called missing just because the index stores a variant. */
+    if (_known && _long && !_seen && res.coverage < 0.6) {
       var _msg = "مش لاقي كلمة «" + _long + "» في الكتاب ده، ومش هجاوب من غير ما ألاقيها فيه. جرّب تسأل باسم الدرس، أو افتح الكتاب اللي فيه الموضوع.";
       try { await cachePut(env, cacheKey(body), { answer: _msg, refused: true, via: "precheck", coverage: 0, source: [], lesson: null }); } catch (e) {}
       return json({ answer: _msg, refused: true, coverage: 0, source: [], lesson: null, via: "precheck", ms: { total: Date.now() - t0 } });
